@@ -75,7 +75,6 @@
     }
     .sync-btn.online { border-color: var(--green); color: #4ade80; }
 
-    /* Abas principais (4 abas) */
     .main-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -167,6 +166,7 @@
       outline: none;
       font-family: inherit;
       transition: border-color 0.2s;
+      resize: vertical;
     }
 
     .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
@@ -277,7 +277,6 @@
     .btn-danger { background: var(--red-bg); color: #f87171; border: 1px solid var(--red); padding: 6px 10px; font-size: 0.78rem; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; }
 
-    /* Upload e miniatura de imagem */
     .img-upload-box {
       display: flex;
       align-items: center;
@@ -329,7 +328,6 @@
       background: #101010;
     }
 
-    /* Lista de produtos, clientes e pedidos */
     .item-row {
       display: flex;
       justify-content: space-between;
@@ -345,9 +343,9 @@
     .item-info { min-width: 0; }
     .item-info strong { display: block; font-size: 0.94rem; color: var(--text); }
     .item-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .item-desc { font-size: 0.8rem; color: #d4d4d4; margin-top: 4px; white-space: pre-line; }
     .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
-    /* Tabela de itens do pedido */
     .order-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-bottom: 12px; }
     .order-table th, .order-table td {
       text-align: left;
@@ -400,7 +398,6 @@
     .saved-note { font-size: 0.74rem; color: #4ade80; font-weight: 500; text-transform: none; }
     .reset-link { background: none; border: none; color: var(--muted); font-size: 0.78rem; text-decoration: underline; cursor: pointer; margin-top: 6px; }
 
-    /* Modais (Login e Zoom da Foto) */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -423,13 +420,13 @@
 
     .lightbox-box {
       max-width: 92vw;
-      max-height: 90vh;
+      max-height: 92vh;
       text-align: center;
       position: relative;
     }
     .lightbox-box img {
       max-width: 100%;
-      max-height: 76vh;
+      max-height: 68vh;
       border-radius: 12px;
       border: 2px solid var(--gold);
       object-fit: contain;
@@ -437,12 +434,18 @@
     }
     .lightbox-caption {
       margin-top: 10px;
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: var(--gold);
     }
+    .lightbox-desc {
+      margin: 6px auto 0;
+      max-width: 460px;
+      font-size: 0.88rem;
+      color: #e5e5e5;
+      white-space: pre-line;
+    }
 
-    /* Área de Impressão / PDF do Pedido */
     #printArea { display: none; }
 
     @media print {
@@ -517,7 +520,6 @@
       </button>
     </header>
 
-    <!-- ABAS PRINCIPAIS -->
     <nav class="main-tabs no-print">
       <button type="button" class="tab-btn active" onclick="openTab('calc', this)">Calculadora</button>
       <button type="button" class="tab-btn" onclick="openTab('catalogo', this)">Catálogo</button>
@@ -658,6 +660,11 @@
         </div>
 
         <div class="field">
+          <label for="prodDesc">Descrição / Tamanho</label>
+          <textarea id="prodDesc" rows="2" placeholder="Ex.: Altura 15 cm x Largura 8 cm. Impresso em PLA fosco."></textarea>
+        </div>
+
+        <div class="field">
           <label>Foto do produto (alta qualidade para mostrar ao cliente)</label>
           <div class="img-upload-box">
             <div class="img-preview" id="prodImgPreview">Sem foto</div>
@@ -684,7 +691,7 @@
           <span style="font-size:0.7rem; color:var(--muted); text-transform:none;">Toque na foto para ampliar</span>
         </div>
         <div class="field">
-          <input type="text" id="buscaProduto" placeholder="Buscar produto..." oninput="renderizarCatalogo()" />
+          <input type="text" id="buscaProduto" placeholder="Buscar produto ou descrição..." oninput="renderizarCatalogo()" />
         </div>
         <div id="listaProdutos"></div>
       </div>
@@ -878,6 +885,7 @@
     <div class="lightbox-box" onclick="event.stopPropagation()">
       <img id="lightboxImg" src="" alt="Produto" />
       <div class="lightbox-caption" id="lightboxCaption"></div>
+      <div class="lightbox-desc" id="lightboxDesc"></div>
       <button type="button" class="btn btn-secondary btn-sm" style="margin-top:12px;" onclick="fecharLightbox()">Fechar</button>
     </div>
   </div>
@@ -934,9 +942,12 @@
     }
 
     // ====== LIGHTBOX (ZOOM DA FOTO) ======
-    function abrirLightbox(url, legenda) {
-      document.getElementById('lightboxImg').src = url;
-      document.getElementById('lightboxCaption').textContent = legenda || '';
+    function abrirLightboxProduto(id) {
+      const p = produtos.find(x => x.id === id);
+      if (!p || !p.imagem) return;
+      document.getElementById('lightboxImg').src = p.imagem;
+      document.getElementById('lightboxCaption').textContent = `${p.nome} — ${brl(p.preco_venda)}`;
+      document.getElementById('lightboxDesc').textContent = p.descricao || '';
       document.getElementById('lightboxModal').classList.add('open');
     }
     function fecharLightbox() { document.getElementById('lightboxModal').classList.remove('open'); }
@@ -1192,7 +1203,7 @@
         let imagemUrl = document.getElementById('prodImgAtual').value || null;
 
         if (arquivoImagemSelecionado) {
-          const { blob, dataUrl } = await processarImagem(arquivoImagemSelecionado, 1080, 0.85);
+          const { blob } = await processarImagem(arquivoImagemSelecionado, 1080, 0.85);
           if (sb && currentUser) {
             const path = `${currentUser.id}/${Date.now()}.jpg`;
             const { error: upErr } = await sb.storage.from('produtos').upload(path, blob, {
@@ -1203,7 +1214,6 @@
             const { data: pub } = sb.storage.from('produtos').getPublicUrl(path);
             imagemUrl = pub.publicUrl;
           } else {
-            // Fallback local caso não esteja logado
             const localImg = await processarImagem(arquivoImagemSelecionado, 600, 0.75);
             imagemUrl = localImg.dataUrl;
           }
@@ -1211,6 +1221,7 @@
 
         const payload = {
           nome,
+          descricao: document.getElementById('prodDesc').value.trim(),
           filamento_g: parseFloat(document.getElementById('prodFilamento').value) || 0,
           tempo_horas: parseFloat(document.getElementById('prodHoras').value) || 0,
           custo: parseFloat(document.getElementById('prodCusto').value) || 0,
@@ -1249,6 +1260,7 @@
       document.getElementById('prodImgInput').value = '';
       document.getElementById('prodId').value = p.id;
       document.getElementById('prodNome').value = p.nome;
+      document.getElementById('prodDesc').value = p.descricao || '';
       document.getElementById('prodFilamento').value = p.filamento_g;
       document.getElementById('prodHoras').value = p.tempo_horas;
       document.getElementById('prodCusto').value = p.custo;
@@ -1267,7 +1279,7 @@
     }
 
     function limparFormProduto() {
-      ['prodId', 'prodNome', 'prodFilamento', 'prodHoras', 'prodCusto', 'prodPreco', 'prodImgAtual', 'prodImgInput'].forEach(id => document.getElementById(id).value = '');
+      ['prodId', 'prodNome', 'prodDesc', 'prodFilamento', 'prodHoras', 'prodCusto', 'prodPreco', 'prodImgAtual', 'prodImgInput'].forEach(id => document.getElementById(id).value = '');
       arquivoImagemSelecionado = null;
       document.getElementById('prodImgPreview').innerHTML = 'Sem foto';
       document.getElementById('btnRemoverImg').style.display = 'none';
@@ -1289,7 +1301,10 @@
 
     function renderizarCatalogo() {
       const busca = (document.getElementById('buscaProduto').value || '').toLowerCase();
-      const filtrados = produtos.filter(p => p.nome.toLowerCase().includes(busca));
+      const filtrados = produtos.filter(p =>
+        (p.nome || '').toLowerCase().includes(busca) ||
+        (p.descricao || '').toLowerCase().includes(busca)
+      );
       document.getElementById('catCount').textContent = produtos.length;
 
       const listEl = document.getElementById('listaProdutos');
@@ -1299,8 +1314,9 @@
         listEl.innerHTML = filtrados.map(p => {
           const lucro = (p.preco_venda || 0) - (p.custo || 0);
           const thumbHtml = p.imagem
-            ? `<img class="prod-thumb" src="${esc(p.imagem)}" alt="${esc(p.nome)}" onclick="abrirLightbox('${esc(p.imagem)}', '${esc(p.nome)} — ${brl(p.preco_venda)}')" />`
+            ? `<img class="prod-thumb" src="${esc(p.imagem)}" alt="${esc(p.nome)}" onclick="abrirLightboxProduto('${p.id}')" />`
             : `<div class="prod-thumb-empty">📷</div>`;
+          const descHtml = p.descricao ? `<div class="item-desc">${esc(p.descricao)}</div>` : '';
           return `
             <div class="item-row">
               <div class="item-left">
@@ -1310,6 +1326,7 @@
                   <div class="item-meta">
                     ${p.filamento_g}g • ${p.tempo_horas}h • Custo: ${brl(p.custo)} • <span style="color:#4ade80">Lucro: ${brl(lucro)}</span>
                   </div>
+                  ${descHtml}
                 </div>
               </div>
               <div class="item-actions">
