@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MD3D.LAB | Calculadora de Impressão 3D</title>
+  <title>MD3D.LAB | Calculadora, Catálogo & Pedidos</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0a0a0a;
@@ -28,25 +29,25 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 20px 14px 48px;
+      padding: 18px 14px 56px;
     }
 
-    .container {
-      max-width: 580px;
-      margin: 0 auto;
-    }
+    .container { max-width: 640px; margin: 0 auto; }
 
     header {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 22px;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
       padding: 6px 2px;
     }
 
+    .header-left { display: flex; align-items: center; gap: 12px; }
+
     .logo-wrap {
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       border-radius: 12px;
       overflow: hidden;
       flex-shrink: 0;
@@ -57,23 +58,51 @@
       justify-content: center;
     }
 
-    .logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+    header h1 { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.5px; color: var(--gold); }
+    header p { font-size: 0.8rem; color: var(--muted); }
+
+    .sync-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sync-btn.online { border-color: var(--green); color: #4ade80; }
+
+    /* Abas principais */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
     }
 
-    header h1 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: var(--gold);
-    }
-
-    header p {
-      font-size: 0.82rem;
+    .tab-btn {
+      background: transparent;
+      border: none;
       color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
     }
+
+    .tab-btn.active { background: var(--gold); color: #000; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     .card {
       background: var(--surface);
@@ -118,50 +147,30 @@
       transition: 0.2s;
     }
 
-    .mode-btn.active {
-      background: var(--gold);
-      color: #000;
-    }
+    .mode-btn.active { background: var(--gold); color: #000; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
 
-    .field {
-      margin-bottom: 12px;
-    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
 
-    .field label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .field input {
+    .field input, .field select, .field textarea {
       width: 100%;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 9px;
       color: var(--text);
       padding: 10px 12px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
+      font-family: inherit;
       transition: border-color 0.2s;
     }
 
-    .field input:focus {
-      border-color: var(--gold);
-    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
 
-    .pill-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 4px;
-    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 
     .pill {
       background: var(--surface-2);
@@ -175,13 +184,8 @@
       transition: 0.15s;
     }
 
-    .pill.active {
-      background: var(--gold);
-      color: #000;
-      border-color: var(--gold);
-    }
+    .pill.active { background: var(--gold); color: #000; border-color: var(--gold); }
 
-    /* Resultado */
     .result-card {
       background: linear-gradient(145deg, #161616, #0d0d0d);
       border: 1.5px solid var(--gold);
@@ -190,19 +194,8 @@
       margin-bottom: 16px;
     }
 
-    .price-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--muted);
-    }
-
-    .price-main {
-      font-size: 2.4rem;
-      font-weight: 800;
-      color: var(--gold);
-      margin: 4px 0 8px;
-    }
+    .price-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+    .price-main { font-size: 2.3rem; font-weight: 800; color: var(--gold); margin: 4px 0 8px; }
 
     .profit-badge {
       display: inline-block;
@@ -220,13 +213,10 @@
       padding-top: 12px;
       border-top: 1px dashed var(--border);
       font-size: 0.88rem;
-      color: var(--text);
       display: none;
     }
-
     .lote-box strong { color: var(--gold); }
 
-    /* Barra de composição */
     .bar {
       display: flex;
       height: 10px;
@@ -235,7 +225,6 @@
       background: var(--surface-2);
       margin: 14px 0;
     }
-
     .bar span { height: 100%; transition: width 0.3s; }
     .b-fil { background: var(--gold); }
     .b-ene { background: #22c55e; }
@@ -243,27 +232,16 @@
     .b-fal { background: var(--red); }
     .b-emb { background: #a855f7; }
 
-    .breakdown {
-      list-style: none;
-      font-size: 0.88rem;
-    }
-
+    .breakdown { list-style: none; font-size: 0.88rem; }
     .breakdown li {
       display: flex;
       justify-content: space-between;
       padding: 6px 0;
       border-bottom: 1px solid #1f1f1f;
     }
-
     .breakdown li:last-child { border-bottom: none; }
 
-    .dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      margin-right: 7px;
-    }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
 
     .total-cost-row {
       margin-top: 10px;
@@ -277,37 +255,73 @@
       font-size: 0.92rem;
     }
 
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .actions-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
 
     .btn {
-      padding: 12px;
+      padding: 12px 10px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       cursor: pointer;
       border: none;
       transition: 0.2s;
+      text-align: center;
     }
-
-    .btn-primary {
-      background: var(--gold);
-      color: #000;
-    }
-
+    .btn-primary { background: var(--gold); color: #000; }
     .btn-primary:hover { background: var(--gold-hover); }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-secondary:hover { border-color: var(--gold); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-danger { background: var(--red-bg); color: #f87171; border: 1px solid var(--red); padding: 6px 10px; font-size: 0.78rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; }
+
+    /* Lista de produtos e pedidos */
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .item-info strong { display: block; font-size: 0.94rem; color: var(--text); }
+    .item-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Tabela de itens do pedido */
+    .order-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-bottom: 12px; }
+    .order-table th, .order-table td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .order-table th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+    .order-table td.num, .order-table th.num { text-align: right; }
+
+    .summary-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 0.92rem;
+    }
+    .summary-total {
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      padding-top: 10px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
 
     details summary {
       cursor: pointer;
@@ -321,215 +335,439 @@
       justify-content: space-between;
       align-items: center;
     }
-
     details[open] summary { margin-bottom: 14px; }
+    .saved-note { font-size: 0.74rem; color: #4ade80; font-weight: 500; text-transform: none; }
+    .reset-link { background: none; border: none; color: var(--muted); font-size: 0.78rem; text-decoration: underline; cursor: pointer; margin-top: 6px; }
 
-    .saved-note {
-      font-size: 0.74rem;
-      color: #4ade80;
-      font-weight: 500;
-      text-transform: none;
-      letter-spacing: 0;
+    /* Modal de Login */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
     }
 
-    .reset-link {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-decoration: underline;
-      cursor: pointer;
-      margin-top: 6px;
-    }
+    /* Área de Impressão / PDF do Pedido (oculta na tela) */
+    #printArea { display: none; }
 
     @media print {
       body { background: #fff; color: #000; padding: 0; }
-      .card, .result-card { background: #fff; border: 1px solid #ccc; color: #000; }
-      .actions, details, .mode-switch, .pill-group { display: none !important; }
-      .price-main, header h1, .section-title { color: #000; }
-      .profit-badge, .total-cost-row { background: #f3f3f3; color: #000; border-color: #999; }
+      .no-print { display: none !important; }
+      body.printing-order #printArea {
+        display: block !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #111;
+        padding: 10px;
+      }
+      body.printing-order .container { display: none !important; }
+      .p-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #111;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+      }
+      .p-brand { display: flex; align-items: center; gap: 12px; }
+      .p-brand img { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; }
+      .p-brand h2 { font-size: 1.4rem; margin: 0; }
+      .p-box {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+      }
+      .p-box p { margin: 3px 0; }
+      .p-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 0.92rem; }
+      .p-table th, .p-table td { border-bottom: 1px solid #ddd; padding: 8px 6px; text-align: left; }
+      .p-table th { background: #f5f5f5; font-size: 0.8rem; text-transform: uppercase; }
+      .p-table .num { text-align: right; }
+      .p-totals { max-width: 280px; margin-left: auto; font-size: 0.95rem; }
+      .p-totals div { display: flex; justify-content: space-between; padding: 4px 0; }
+      .p-totals .p-final {
+        border-top: 2px solid #111;
+        margin-top: 6px;
+        padding-top: 8px;
+        font-size: 1.2rem;
+        font-weight: 800;
+      }
+      .p-footer {
+        margin-top: 28px;
+        border-top: 1px dashed #bbb;
+        padding-top: 10px;
+        font-size: 0.8rem;
+        color: #555;
+        text-align: center;
+      }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div class="logo-wrap" id="logoWrap">
-        <img src="logo.png" alt="Logo MD3D.LAB" onerror="renderFallbackLogo()" />
+      <div class="header-left">
+        <div class="logo-wrap" id="logoWrap">
+          <img src="logo.png" alt="Logo MD3D.LAB" onerror="renderFallbackLogo()" />
+        </div>
+        <div>
+          <h1>MD3D.LAB</h1>
+          <p>Calculadora, Catálogo &amp; Pedidos</p>
+        </div>
       </div>
-      <div>
-        <h1>MD3D.LAB</h1>
-        <p>Calculadora de Custos &amp; Precificação 3D</p>
-      </div>
+      <button type="button" class="sync-btn no-print" id="syncBtn" onclick="abrirModalLogin()">
+        ☁ Entrar
+      </button>
     </header>
 
-    <!-- DADOS DA IMPRESSÃO -->
-    <div class="card">
-      <div class="section-title">Dados do Fatiamento</div>
+    <!-- ABAS PRINCIPAIS -->
+    <nav class="main-tabs no-print">
+      <button type="button" class="tab-btn active" onclick="openTab('calc', this)">Calculadora</button>
+      <button type="button" class="tab-btn" onclick="openTab('catalogo', this)">Catálogo</button>
+      <button type="button" class="tab-btn" onclick="openTab('pedidos', this)">Pedidos</button>
+    </nav>
 
-      <div class="mode-switch">
-        <button type="button" class="mode-btn active" id="btnLote" onclick="setMode('lote')">
-          Total da Mesa (Lote)
-        </button>
-        <button type="button" class="mode-btn" id="btnUnit" onclick="setMode('unitario')">
-          Por Peça (Unitário)
-        </button>
-      </div>
+    <!-- ================= ABA 1: CALCULADORA ================= -->
+    <section id="tab-calc" class="tab-panel active">
+      <div class="card">
+        <div class="section-title">Dados do Fatiamento</div>
 
-      <div class="field">
-        <label for="nomePeca">Nome da peça / projeto</label>
-        <input type="text" id="nomePeca" placeholder="Ex.: Árvore de Natal Espiral" oninput="calcular()" />
-      </div>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="btnLote" onclick="setMode('lote')">Total da Mesa (Lote)</button>
+          <button type="button" class="mode-btn" id="btnUnit" onclick="setMode('unitario')">Por Peça (Unitário)</button>
+        </div>
 
-      <div class="grid-2">
         <div class="field">
-          <label for="peso" id="labelPeso">Peso total na mesa (g)</label>
-          <input type="number" id="peso" step="0.01" value="65.55" oninput="calcular()" />
+          <label for="nomePeca">Nome da peça / projeto</label>
+          <input type="text" id="nomePeca" placeholder="Ex.: Árvore de Natal Espiral" oninput="calcular()" />
         </div>
-        <div class="field">
-          <label for="qtd">Quantidade de peças</label>
-          <input type="number" id="qtd" min="1" step="1" value="2" oninput="calcular()" />
-        </div>
-      </div>
 
-      <div class="grid-2">
-        <div class="field">
-          <label for="horas" id="labelHoras">Tempo total — Horas</label>
-          <input type="number" id="horas" min="0" step="1" value="5" oninput="calcular()" />
-        </div>
-        <div class="field">
-          <label for="minutos">Minutos</label>
-          <input type="number" id="minutos" min="0" max="59" step="1" value="47" oninput="calcular()" />
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Depreciação da máquina nesta peça</label>
-        <div class="pill-group" id="depGroup">
-          <button type="button" class="pill active" onclick="setDep(100, this)">100%</button>
-          <button type="button" class="pill" onclick="setDep(75, this)">75%</button>
-          <button type="button" class="pill" onclick="setDep(50, this)">50%</button>
-          <button type="button" class="pill" onclick="setDep(25, this)">25%</button>
-          <button type="button" class="pill" onclick="setDep(0, this)">0%</button>
-        </div>
-      </div>
-
-      <div class="field" style="margin-bottom: 0;">
-        <label>Margem de lucro (Markup sobre o custo)</label>
-        <div class="pill-group" id="markupGroup">
-          <button type="button" class="pill" onclick="setMarkup(50, this)">50%</button>
-          <button type="button" class="pill" onclick="setMarkup(75, this)">75%</button>
-          <button type="button" class="pill active" onclick="setMarkup(100, this)">100%</button>
-          <button type="button" class="pill" onclick="setMarkup(150, this)">150%</button>
-          <button type="button" class="pill" onclick="setMarkup(200, this)">200%</button>
-        </div>
-        <input type="number" id="markupCustom" placeholder="Ou digite outro % (ex: 120)" style="margin-top:8px;" oninput="setMarkupCustom()" />
-      </div>
-    </div>
-
-    <!-- RESULTADO -->
-    <div class="result-card">
-      <div class="price-label">Preço de venda sugerido (por peça)</div>
-      <div class="price-main" id="resPrecoUnit">R$ 0,00</div>
-      <div class="profit-badge" id="resLucroUnit">Lucro: R$ 0,00 / peça</div>
-      <div class="lote-box" id="resLoteBox"></div>
-    </div>
-
-    <!-- COMPOSIÇÃO -->
-    <div class="card">
-      <div class="section-title">Composição do Custo (1 peça)</div>
-      <div class="bar">
-        <span class="b-fil" id="barFil"></span>
-        <span class="b-ene" id="barEne"></span>
-        <span class="b-maq" id="barMaq"></span>
-        <span class="b-fal" id="barFal"></span>
-        <span class="b-emb" id="barEmb"></span>
-      </div>
-      <ul class="breakdown">
-        <li><span><i class="dot" style="background:var(--gold)"></i>Filamento (<span id="detPeso">0</span> g)</span><strong id="valFil">R$ 0,00</strong></li>
-        <li><span><i class="dot" style="background:#22c55e"></i>Energia (<span id="detTempo">0h</span>)</span><strong id="valEne">R$ 0,00</strong></li>
-        <li><span><i class="dot" style="background:#3b82f6"></i>Depreciação máquina</span><strong id="valMaq">R$ 0,00</strong></li>
-        <li><span><i class="dot" style="background:var(--red)"></i>Taxa de falha (<span id="detFalha">10</span>%)</span><strong id="valFal">R$ 0,00</strong></li>
-        <li><span><i class="dot" style="background:#a855f7"></i>Embalagem</span><strong id="valEmb">R$ 0,00</strong></li>
-      </ul>
-      <div class="total-cost-row">
-        <span>Custo real de 1 peça</span>
-        <span id="valCustoUnit">R$ 0,00</span>
-      </div>
-    </div>
-
-    <!-- AÇÕES -->
-    <div class="actions">
-      <button type="button" class="btn btn-primary" onclick="copiarResumo()">Copiar Orçamento</button>
-      <button type="button" class="btn btn-secondary" onclick="window.print()">Salvar PDF</button>
-    </div>
-
-    <!-- VALORES FIXOS (SALVOS LOCALMENTE) -->
-    <div class="card">
-      <details>
-        <summary>
-          <span>⚙ Meus Valores Fixos</span>
-          <span class="saved-note" id="savedNote">Salvo no seu navegador</span>
-        </summary>
         <div class="grid-2">
           <div class="field">
-            <label for="precoRolo">Preço do rolo (R$)</label>
-            <input type="number" id="precoRolo" step="0.01" oninput="salvarFixos()" />
+            <label for="peso" id="labelPeso">Peso total na mesa (g)</label>
+            <input type="number" id="peso" step="0.01" value="65.55" oninput="calcular()" />
           </div>
           <div class="field">
-            <label for="pesoRolo">Peso do rolo (g)</label>
-            <input type="number" id="pesoRolo" step="1" oninput="salvarFixos()" />
-          </div>
-          <div class="field">
-            <label for="tarifa">Tarifa energia (R$/kWh)</label>
-            <input type="number" id="tarifa" step="0.01" oninput="salvarFixos()" />
-          </div>
-          <div class="field">
-            <label for="potencia">Potência média (W)</label>
-            <input type="number" id="potencia" step="1" oninput="salvarFixos()" />
-          </div>
-          <div class="field">
-            <label for="valorMaq">Valor da impressora (R$)</label>
-            <input type="number" id="valorMaq" step="1" oninput="salvarFixos()" />
-          </div>
-          <div class="field">
-            <label for="vidaUtil">Vida útil (horas)</label>
-            <input type="number" id="vidaUtil" step="100" oninput="salvarFixos()" />
-          </div>
-          <div class="field">
-            <label for="embalagem">Embalagem por peça (R$)</label>
-            <input type="number" id="embalagem" step="0.1" oninput="salvarFixos()" />
-          </div>
-          <div class="field">
-            <label for="taxaFalha">Taxa de falha (%)</label>
-            <input type="number" id="taxaFalha" step="1" oninput="salvarFixos()" />
+            <label for="qtd">Quantidade de peças</label>
+            <input type="number" id="qtd" min="1" step="1" value="2" oninput="calcular()" />
           </div>
         </div>
-        <button type="button" class="reset-link" onclick="resetarFixos()">Restaurar valores padrão</button>
-      </details>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="horas" id="labelHoras">Tempo total — Horas</label>
+            <input type="number" id="horas" min="0" step="1" value="5" oninput="calcular()" />
+          </div>
+          <div class="field">
+            <label for="minutos">Minutos</label>
+            <input type="number" id="minutos" min="0" max="59" step="1" value="47" oninput="calcular()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Depreciação da máquina nesta peça</label>
+          <div class="pill-group" id="depGroup">
+            <button type="button" class="pill active" onclick="setDep(100, this)">100%</button>
+            <button type="button" class="pill" onclick="setDep(75, this)">75%</button>
+            <button type="button" class="pill" onclick="setDep(50, this)">50%</button>
+            <button type="button" class="pill" onclick="setDep(25, this)">25%</button>
+            <button type="button" class="pill" onclick="setDep(0, this)">0%</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom: 0;">
+          <label>Margem de lucro (Markup sobre o custo)</label>
+          <div class="pill-group" id="markupGroup">
+            <button type="button" class="pill" onclick="setMarkup(50, this)">50%</button>
+            <button type="button" class="pill" onclick="setMarkup(75, this)">75%</button>
+            <button type="button" class="pill active" onclick="setMarkup(100, this)">100%</button>
+            <button type="button" class="pill" onclick="setMarkup(150, this)">150%</button>
+            <button type="button" class="pill" onclick="setMarkup(200, this)">200%</button>
+          </div>
+          <input type="number" id="markupCustom" placeholder="Ou digite outro % (ex: 120)" style="margin-top:8px;" oninput="setMarkupCustom()" />
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="price-label">Preço de venda sugerido (por peça)</div>
+        <div class="price-main" id="resPrecoUnit">R$ 0,00</div>
+        <div class="profit-badge" id="resLucroUnit">Lucro: R$ 0,00 / peça</div>
+        <div class="lote-box" id="resLoteBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Composição do Custo (1 peça)</div>
+        <div class="bar">
+          <span class="b-fil" id="barFil"></span>
+          <span class="b-ene" id="barEne"></span>
+          <span class="b-maq" id="barMaq"></span>
+          <span class="b-fal" id="barFal"></span>
+          <span class="b-emb" id="barEmb"></span>
+        </div>
+        <ul class="breakdown">
+          <li><span><i class="dot" style="background:var(--gold)"></i>Filamento (<span id="detPeso">0</span> g)</span><strong id="valFil">R$ 0,00</strong></li>
+          <li><span><i class="dot" style="background:#22c55e"></i>Energia (<span id="detTempo">0h</span>)</span><strong id="valEne">R$ 0,00</strong></li>
+          <li><span><i class="dot" style="background:#3b82f6"></i>Depreciação máquina</span><strong id="valMaq">R$ 0,00</strong></li>
+          <li><span><i class="dot" style="background:var(--red)"></i>Taxa de falha (<span id="detFalha">10</span>%)</span><strong id="valFal">R$ 0,00</strong></li>
+          <li><span><i class="dot" style="background:#a855f7"></i>Embalagem</span><strong id="valEmb">R$ 0,00</strong></li>
+        </ul>
+        <div class="total-cost-row">
+          <span>Custo real de 1 peça</span>
+          <span id="valCustoUnit">R$ 0,00</span>
+        </div>
+      </div>
+
+      <div class="actions-3 no-print">
+        <button type="button" class="btn btn-primary" onclick="copiarResumo(this)">Copiar Resumo</button>
+        <button type="button" class="btn btn-green" onclick="enviarParaCatalogo()">+ Salvar no Catálogo</button>
+        <button type="button" class="btn btn-secondary" onclick="window.print()">Salvar PDF</button>
+      </div>
+
+      <div class="card no-print">
+        <details>
+          <summary>
+            <span>⚙ Meus Valores Fixos</span>
+            <span class="saved-note">Salvo no navegador</span>
+          </summary>
+          <div class="grid-2">
+            <div class="field"><label for="precoRolo">Preço do rolo (R$)</label><input type="number" id="precoRolo" step="0.01" oninput="salvarFixos()" /></div>
+            <div class="field"><label for="pesoRolo">Peso do rolo (g)</label><input type="number" id="pesoRolo" step="1" oninput="salvarFixos()" /></div>
+            <div class="field"><label for="tarifa">Tarifa energia (R$/kWh)</label><input type="number" id="tarifa" step="0.01" oninput="salvarFixos()" /></div>
+            <div class="field"><label for="potencia">Potência média (W)</label><input type="number" id="potencia" step="1" oninput="salvarFixos()" /></div>
+            <div class="field"><label for="valorMaq">Valor da impressora (R$)</label><input type="number" id="valorMaq" step="1" oninput="salvarFixos()" /></div>
+            <div class="field"><label for="vidaUtil">Vida útil (horas)</label><input type="number" id="vidaUtil" step="100" oninput="salvarFixos()" /></div>
+            <div class="field"><label for="embalagem">Embalagem por peça (R$)</label><input type="number" id="embalagem" step="0.1" oninput="salvarFixos()" /></div>
+            <div class="field"><label for="taxaFalha">Taxa de falha (%)</label><input type="number" id="taxaFalha" step="1" oninput="salvarFixos()" /></div>
+          </div>
+          <button type="button" class="reset-link" onclick="resetarFixos()">Restaurar valores padrão</button>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= ABA 2: CATÁLOGO ================= -->
+    <section id="tab-catalogo" class="tab-panel">
+      <div class="card">
+        <div class="section-title">
+          <span id="catFormTitle">Cadastrar Produto</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCancelEdit" style="display:none;" onclick="limparFormProduto()">Cancelar edição</button>
+        </div>
+        <input type="hidden" id="prodId" />
+        <div class="field">
+          <label for="prodNome">Nome do produto</label>
+          <input type="text" id="prodNome" placeholder="Ex.: Sagrada Família" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="prodFilamento">Filamento usado (g)</label>
+            <input type="number" id="prodFilamento" step="0.01" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="prodHoras">Tempo de impressão (h)</label>
+            <input type="number" id="prodHoras" step="0.01" placeholder="Ex.: 2.5" />
+          </div>
+          <div class="field">
+            <label for="prodCusto">Custo de produção (R$)</label>
+            <input type="number" id="prodCusto" step="0.01" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label for="prodPreco">Preço de venda (R$)</label>
+            <input type="number" id="prodPreco" step="0.01" placeholder="0,00" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="salvarProduto()">Salvar Produto</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Meus Produtos (<span id="catCount">0</span>)</span>
+        </div>
+        <div class="field">
+          <input type="text" id="buscaProduto" placeholder="Buscar produto..." oninput="renderizarCatalogo()" />
+        </div>
+        <div id="listaProdutos"></div>
+      </div>
+    </section>
+
+    <!-- ================= ABA 3: PEDIDOS ================= -->
+    <section id="tab-pedidos" class="tab-panel">
+      <div class="card">
+        <div class="section-title">Dados do Cliente</div>
+        <div class="field">
+          <label for="cliNome">Nome do cliente</label>
+          <input type="text" id="cliNome" placeholder="Nome completo" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cliTel">Telefone / WhatsApp</label>
+            <input type="tel" id="cliTel" placeholder="(83) 99999-9999" />
+          </div>
+          <div class="field">
+            <label for="cliPag">Forma de pagamento</label>
+            <select id="cliPag">
+              <option value="Pix">Pix</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="Cartão de Débito">Cartão de Débito</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="A combinar">A combinar</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cliEnd">Endereço de entrega (ou Retirada)</label>
+          <input type="text" id="cliEnd" placeholder="Rua, número, bairro / Retirada no local" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cliEntrega">Previsão de entrega</label>
+            <input type="text" id="cliEntrega" placeholder="Ex.: 10/12 ou 3 dias úteis" />
+          </div>
+          <div class="field">
+            <label for="cliObs">Observações (cor, detalhe)</label>
+            <input type="text" id="cliObs" placeholder="Ex.: Laço vermelho com brilho" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Itens do Pedido</div>
+        <div class="field">
+          <label for="selProduto">Selecionar do catálogo (ou digite abaixo)</label>
+          <select id="selProduto" onchange="selecionarProdutoPedido()">
+            <option value="">-- Escolha um produto cadastrado --</option>
+          </select>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="itemNome">Item</label>
+            <input type="text" id="itemNome" placeholder="Nome do item" />
+          </div>
+          <div class="field">
+            <label for="itemQtd">Qtd</label>
+            <input type="number" id="itemQtd" min="1" value="1" />
+          </div>
+          <div class="field">
+            <label for="itemValor">Valor (R$)</label>
+            <input type="number" id="itemValor" step="0.01" placeholder="0,00" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:14px;" onclick="adicionarItemPedido()">+ Adicionar ao Pedido</button>
+
+        <table class="order-table" id="tabelaPedido" style="display:none;">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="num">Qtd</th>
+              <th class="num">Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPedido"></tbody>
+        </table>
+
+        <div class="grid-3" style="margin-top: 10px;">
+          <div class="field">
+            <label for="descTipo">Tipo de Desconto</label>
+            <select id="descTipo" onchange="atualizarResumoPedido()">
+              <option value="pct">Desconto (%)</option>
+              <option value="brl">Desconto (R$)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="descValor">Desconto</label>
+            <input type="number" id="descValor" step="0.01" min="0" value="0" oninput="atualizarResumoPedido()" />
+          </div>
+          <div class="field">
+            <label for="freteValor">Frete (R$)</label>
+            <input type="number" id="freteValor" step="0.01" min="0" value="0" oninput="atualizarResumoPedido()" />
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-line"><span>Subtotal</span><strong id="pedSubtotal">R$ 0,00</strong></div>
+          <div class="summary-line" id="rowDesconto" style="display:none; color:#4ade80;"><span id="lblDesconto">Desconto</span><strong id="pedDesconto">- R$ 0,00</strong></div>
+          <div class="summary-line" id="rowFrete" style="display:none;"><span>Frete</span><strong id="pedFrete">R$ 0,00</strong></div>
+          <div class="summary-line summary-total"><span>Total Final</span><span id="pedTotal">R$ 0,00</span></div>
+        </div>
+      </div>
+
+      <div class="actions-3">
+        <button type="button" class="btn btn-green" onclick="salvarPedido()">Salvar Pedido</button>
+        <button type="button" class="btn btn-primary" onclick="copiarPedidoWhatsApp(this)">Copiar WhatsApp</button>
+        <button type="button" class="btn btn-secondary" onclick="imprimirPedido()">Imprimir / PDF</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Histórico de Pedidos (<span id="histCount">0</span>)</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="limparPedidoAtual()">Novo Pedido</button>
+        </div>
+        <div id="listaPedidos"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL DE LOGIN SUPABASE -->
+  <div class="modal-backdrop no-print" id="loginModal">
+    <div class="modal">
+      <div class="section-title">
+        <span>Sincronização na Nuvem</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="fecharModalLogin()">✕</button>
+      </div>
+      <div id="loginFormArea">
+        <div class="field"><label for="authEmail">E-mail</label><input type="email" id="authEmail" placeholder="seu@email.com" /></div>
+        <div class="field"><label for="authPass">Senha</label><input type="password" id="authPass" placeholder="••••••••" /></div>
+        <p id="authMsg" style="font-size:0.8rem; color:#f87171; margin-bottom:10px;"></p>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="fazerLogin()">Entrar e Sincronizar</button>
+      </div>
+      <div id="loggedArea" style="display:none;">
+        <p style="font-size:0.9rem; margin-bottom:14px;">Conectado como: <strong id="userEmailLabel" style="color:var(--gold);"></strong></p>
+        <button type="button" class="btn btn-danger" style="width:100%; padding:10px;" onclick="fazerLogout()">Sair da conta</button>
+      </div>
     </div>
   </div>
 
-  <script>
-    const DEFAULTS = {
-      precoRolo: 120,
-      pesoRolo: 1000,
-      tarifa: 1.03,
-      potencia: 120,
-      valorMaq: 4500,
-      vidaUtil: 5000,
-      embalagem: 3,
-      taxaFalha: 10
-    };
+  <!-- LAYOUT LIMPO PARA PDF DO PEDIDO -->
+  <div id="printArea"></div>
 
-    let mode = 'lote';
-    let depPct = 100;
-    let markupPct = 100;
+  <script>
+    // ====== CONFIGURAÇÃO DO SUPABASE ======
+    const SUPABASE_URL = 'https://jciigfwvyiwsdgmgmqsc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_j9U5gnvhqvalhNZArGoIFw_MYSvaf35';
+
+    let sb = null;
+    let currentUser = null;
+    if (SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY.length > 20) {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    // ====== ESTADO GLOBAL ======
+    const DEFAULTS = { precoRolo: 120, pesoRolo: 1000, tarifa: 1.03, potencia: 120, valorMaq: 4500, vidaUtil: 5000, embalagem: 3, taxaFalha: 10 };
+    let mode = 'lote', depPct = 100, markupPct = 100;
     let ultimoResumo = '';
+    let ultimoCalculo = { nome: '', pesoUnit: 0, tempoUnit: 0, custoUnit: 0, precoUnit: 0 };
+
+    let produtos = JSON.parse(localStorage.getItem('md3d_produtos') || '[]');
+    let pedidos = JSON.parse(localStorage.getItem('md3d_pedidos') || '[]');
+    let itensPedidoAtual = [];
+
+    function brl(v) { return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 
     function renderFallbackLogo() {
       document.getElementById('logoWrap').innerHTML = `
-        <svg viewBox="0 0 100 100" width="56" height="56">
+        <svg viewBox="0 0 100 100" width="52" height="52">
           <rect width="100" height="100" fill="#000"/>
           <rect x="6" y="6" width="42" height="42" rx="9" fill="#004d0f" stroke="#ffc400" stroke-width="4"/>
           <rect x="52" y="6" width="42" height="42" rx="9" fill="#004d0f" stroke="#ffc400" stroke-width="4"/>
@@ -542,31 +780,83 @@
         </svg>`;
     }
 
-    function brl(v) {
-      return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    function openTab(tab, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (btn) btn.classList.add('active');
     }
 
+    // ====== AUTENTICAÇÃO & SYNC SUPABASE ======
+    function abrirModalLogin() {
+      if (!sb) { alert('Configure SUPABASE_URL e SUPABASE_ANON_KEY no código primeiro.'); return; }
+      document.getElementById('authMsg').textContent = '';
+      document.getElementById('loginFormArea').style.display = currentUser ? 'none' : 'block';
+      document.getElementById('loggedArea').style.display = currentUser ? 'block' : 'none';
+      if (currentUser) document.getElementById('userEmailLabel').textContent = currentUser.email;
+      document.getElementById('loginModal').classList.add('open');
+    }
+    function fecharModalLogin() { document.getElementById('loginModal').classList.remove('open'); }
+
+    async function fazerLogin() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { document.getElementById('authMsg').textContent = 'Erro: ' + error.message; return; }
+      currentUser = data.user;
+      atualizarStatusSync();
+      fecharModalLogin();
+      await carregarDaNuvem();
+    }
+
+    async function fazerLogout() {
+      await sb.auth.signOut();
+      currentUser = null;
+      atualizarStatusSync();
+      fecharModalLogin();
+    }
+
+    function atualizarStatusSync() {
+      const btn = document.getElementById('syncBtn');
+      if (currentUser) {
+        btn.textContent = '☁ Sincronizado';
+        btn.classList.add('online');
+      } else {
+        btn.textContent = sb ? '☁ Entrar' : 'Modo Local';
+        btn.classList.remove('online');
+      }
+    }
+
+    async function carregarDaNuvem() {
+      if (!sb || !currentUser) return;
+      const [resP, resO] = await Promise.all([
+        sb.from('produtos').select('*').order('nome', { ascending: true }),
+        sb.from('pedidos').select('*').order('created_at', { ascending: false }).limit(50)
+      ]);
+      if (resP.data) {
+        produtos = resP.data;
+        localStorage.setItem('md3d_produtos', JSON.stringify(produtos));
+      }
+      if (resO.data) {
+        pedidos = resO.data;
+        localStorage.setItem('md3d_pedidos', JSON.stringify(pedidos));
+      }
+      renderizarCatalogo();
+      renderizarHistoricoPedidos();
+    }
+
+    // ====== CALCULADORA ORIGINAL ======
     function carregarFixos() {
       const saved = JSON.parse(localStorage.getItem('md3d_fixos') || 'null') || DEFAULTS;
-      Object.keys(DEFAULTS).forEach(k => {
-        document.getElementById(k).value = saved[k] ?? DEFAULTS[k];
-      });
+      Object.keys(DEFAULTS).forEach(k => { document.getElementById(k).value = saved[k] ?? DEFAULTS[k]; });
     }
-
     function salvarFixos() {
       const data = {};
-      Object.keys(DEFAULTS).forEach(k => {
-        data[k] = parseFloat(document.getElementById(k).value) || 0;
-      });
+      Object.keys(DEFAULTS).forEach(k => { data[k] = parseFloat(document.getElementById(k).value) || 0; });
       localStorage.setItem('md3d_fixos', JSON.stringify(data));
       calcular();
     }
-
-    function resetarFixos() {
-      localStorage.removeItem('md3d_fixos');
-      carregarFixos();
-      calcular();
-    }
+    function resetarFixos() { localStorage.removeItem('md3d_fixos'); carregarFixos(); calcular(); }
 
     function setMode(m) {
       mode = m;
@@ -576,14 +866,12 @@
       document.getElementById('labelHoras').textContent = m === 'lote' ? 'Tempo total — Horas' : 'Tempo de 1 peça — Horas';
       calcular();
     }
-
     function setDep(val, btn) {
       depPct = val;
       document.querySelectorAll('#depGroup .pill').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       calcular();
     }
-
     function setMarkup(val, btn) {
       markupPct = val;
       document.getElementById('markupCustom').value = '';
@@ -591,7 +879,6 @@
       btn.classList.add('active');
       calcular();
     }
-
     function setMarkupCustom() {
       const v = parseFloat(document.getElementById('markupCustom').value);
       if (!isNaN(v) && v >= 0) {
@@ -662,21 +949,398 @@
       document.getElementById('barEmb').style.width = `${(embalagem / safeTotal) * 100}%`;
 
       const nome = document.getElementById('nomePeca').value.trim() || 'Peça 3D';
+      ultimoCalculo = {
+        nome,
+        pesoUnit: Number(pesoUnit.toFixed(2)),
+        tempoUnit: Number(tempoUnit.toFixed(2)),
+        custoUnit: Number(custoUnit.toFixed(2)),
+        precoUnit: Number(precoUnit.toFixed(2))
+      };
+
       ultimoResumo = `*MD3D.LAB — Orçamento*\nProjeto: ${nome}\nQuantidade: ${qtd} un.\nValor unitário: ${brl(precoUnit)}` +
         (qtd > 1 ? `\nTotal (${qtd} un.): ${brl(precoUnit * qtd)}` : '');
     }
 
-    function copiarResumo() {
+    function copiarResumo(btn) {
       navigator.clipboard.writeText(ultimoResumo).then(() => {
-        const btn = document.querySelector('.btn-primary');
         const orig = btn.textContent;
         btn.textContent = 'Copiado!';
         setTimeout(() => btn.textContent = orig, 1500);
       });
     }
 
-    carregarFixos();
-    calcular();
+    function enviarParaCatalogo() {
+      document.getElementById('prodId').value = '';
+      document.getElementById('prodNome').value = ultimoCalculo.nome;
+      document.getElementById('prodFilamento').value = ultimoCalculo.pesoUnit;
+      document.getElementById('prodHoras').value = ultimoCalculo.tempoUnit;
+      document.getElementById('prodCusto').value = ultimoCalculo.custoUnit;
+      document.getElementById('prodPreco').value = ultimoCalculo.precoUnit;
+      openTab('catalogo', document.querySelectorAll('.tab-btn')[1]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ====== CATÁLOGO DE PRODUTOS ======
+    async function salvarProduto() {
+      const id = document.getElementById('prodId').value;
+      const payload = {
+        nome: document.getElementById('prodNome').value.trim(),
+        filamento_g: parseFloat(document.getElementById('prodFilamento').value) || 0,
+        tempo_horas: parseFloat(document.getElementById('prodHoras').value) || 0,
+        custo: parseFloat(document.getElementById('prodCusto').value) || 0,
+        preco_venda: parseFloat(document.getElementById('prodPreco').value) || 0
+      };
+      if (!payload.nome) { alert('Digite o nome do produto.'); return; }
+
+      if (sb && currentUser) {
+        if (id) {
+          await sb.from('produtos').update(payload).eq('id', id);
+        } else {
+          await sb.from('produtos').insert(payload);
+        }
+        await carregarDaNuvem();
+      } else {
+        if (id) {
+          produtos = produtos.map(p => p.id === id ? { ...p, ...payload } : p);
+        } else {
+          produtos.push({ id: 'loc_' + Date.now(), ...payload });
+        }
+        localStorage.setItem('md3d_produtos', JSON.stringify(produtos));
+        renderizarCatalogo();
+      }
+      limparFormProduto();
+    }
+
+    function editarProduto(id) {
+      const p = produtos.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('prodId').value = p.id;
+      document.getElementById('prodNome').value = p.nome;
+      document.getElementById('prodFilamento').value = p.filamento_g;
+      document.getElementById('prodHoras').value = p.tempo_horas;
+      document.getElementById('prodCusto').value = p.custo;
+      document.getElementById('prodPreco').value = p.preco_venda;
+      document.getElementById('catFormTitle').textContent = 'Editando Produto';
+      document.getElementById('btnCancelEdit').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function limparFormProduto() {
+      ['prodId', 'prodNome', 'prodFilamento', 'prodHoras', 'prodCusto', 'prodPreco'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('catFormTitle').textContent = 'Cadastrar Produto';
+      document.getElementById('btnCancelEdit').style.display = 'none';
+    }
+
+    async function excluirProduto(id) {
+      if (!confirm('Excluir este produto do catálogo?')) return;
+      if (sb && currentUser) {
+        await sb.from('produtos').delete().eq('id', id);
+        await carregarDaNuvem();
+      } else {
+        produtos = produtos.filter(p => p.id !== id);
+        localStorage.setItem('md3d_produtos', JSON.stringify(produtos));
+        renderizarCatalogo();
+      }
+    }
+
+    function renderizarCatalogo() {
+      const busca = (document.getElementById('buscaProduto').value || '').toLowerCase();
+      const filtrados = produtos.filter(p => p.nome.toLowerCase().includes(busca));
+      document.getElementById('catCount').textContent = produtos.length;
+
+      const listEl = document.getElementById('listaProdutos');
+      if (!filtrados.length) {
+        listEl.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Nenhum produto cadastrado ainda.</p>';
+      } else {
+        listEl.innerHTML = filtrados.map(p => {
+          const lucro = (p.preco_venda || 0) - (p.custo || 0);
+          return `
+            <div class="item-row">
+              <div class="item-info">
+                <strong>${p.nome} — <span style="color:var(--gold)">${brl(p.preco_venda)}</span></strong>
+                <div class="item-meta">
+                  ${p.filamento_g}g • ${p.tempo_horas}h • Custo: ${brl(p.custo)} • <span style="color:#4ade80">Lucro: ${brl(lucro)}</span>
+                </div>
+              </div>
+              <div class="item-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="editarProduto('${p.id}')">Editar</button>
+                <button type="button" class="btn btn-danger" onclick="excluirProduto('${p.id}')">✕</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Atualiza o select da aba Pedidos
+      const sel = document.getElementById('selProduto');
+      sel.innerHTML = '<option value="">-- Escolha um produto cadastrado --</option>' +
+        produtos.map(p => `<option value="${p.id}">${p.nome} (${brl(p.preco_venda)})</option>`).join('');
+    }
+
+    // ====== PEDIDOS ======
+    function selecionarProdutoPedido() {
+      const id = document.getElementById('selProduto').value;
+      const p = produtos.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('itemNome').value = p.nome;
+      document.getElementById('itemValor').value = p.preco_venda;
+      document.getElementById('itemQtd').value = 1;
+    }
+
+    function adicionarItemPedido() {
+      const nome = document.getElementById('itemNome').value.trim();
+      const qtd = Math.max(1, parseInt(document.getElementById('itemQtd').value) || 1);
+      const valor = parseFloat(document.getElementById('itemValor').value) || 0;
+      if (!nome) { alert('Informe o nome do item.'); return; }
+      itensPedidoAtual.push({ nome, qtd, valor, total: qtd * valor });
+      document.getElementById('selProduto').value = '';
+      document.getElementById('itemNome').value = '';
+      document.getElementById('itemQtd').value = 1;
+      document.getElementById('itemValor').value = '';
+      atualizarResumoPedido();
+    }
+
+    function removerItemPedido(idx) {
+      itensPedidoAtual.splice(idx, 1);
+      atualizarResumoPedido();
+    }
+
+    function calcularTotaisPedido() {
+      const subtotal = itensPedidoAtual.reduce((s, it) => s + it.total, 0);
+      const descTipo = document.getElementById('descTipo').value;
+      const descValor = Math.max(0, parseFloat(document.getElementById('descValor').value) || 0);
+      const frete = Math.max(0, parseFloat(document.getElementById('freteValor').value) || 0);
+      const descReais = descTipo === 'pct' ? subtotal * (descValor / 100) : Math.min(subtotal, descValor);
+      const total = Math.max(0, subtotal - descReais + frete);
+      return { subtotal, descTipo, descValor, descReais, frete, total };
+    }
+
+    function atualizarResumoPedido() {
+      const tbl = document.getElementById('tabelaPedido');
+      const tbody = document.getElementById('tbodyPedido');
+      if (itensPedidoAtual.length) {
+        tbl.style.display = 'table';
+        tbody.innerHTML = itensPedidoAtual.map((it, i) => `
+          <tr>
+            <td>${it.nome}<br><small style="color:var(--muted)">${brl(it.valor)} un.</small></td>
+            <td class="num">${it.qtd}</td>
+            <td class="num"><strong>${brl(it.total)}</strong></td>
+            <td class="num"><button type="button" class="btn btn-danger" onclick="removerItemPedido(${i})">✕</button></td>
+          </tr>`).join('');
+      } else {
+        tbl.style.display = 'none';
+      }
+
+      const t = calcularTotaisPedido();
+      document.getElementById('pedSubtotal').textContent = brl(t.subtotal);
+
+      const rowDesc = document.getElementById('rowDesconto');
+      if (t.descReais > 0) {
+        rowDesc.style.display = 'flex';
+        document.getElementById('lblDesconto').textContent = t.descTipo === 'pct' ? `Desconto (${t.descValor}%)` : 'Desconto';
+        document.getElementById('pedDesconto').textContent = '- ' + brl(t.descReais);
+      } else {
+        rowDesc.style.display = 'none';
+      }
+
+      const rowFrete = document.getElementById('rowFrete');
+      if (t.frete > 0) {
+        rowFrete.style.display = 'flex';
+        document.getElementById('pedFrete').textContent = brl(t.frete);
+      } else {
+        rowFrete.style.display = 'none';
+      }
+
+      document.getElementById('pedTotal').textContent = brl(t.total);
+    }
+
+    function montarObjetoPedido() {
+      const t = calcularTotaisPedido();
+      return {
+        cliente_nome: document.getElementById('cliNome').value.trim() || 'Cliente',
+        cliente_telefone: document.getElementById('cliTel').value.trim(),
+        cliente_endereco: document.getElementById('cliEnd').value.trim(),
+        forma_pagamento: document.getElementById('cliPag').value,
+        previsao_entrega: document.getElementById('cliEntrega').value.trim(),
+        observacoes: document.getElementById('cliObs').value.trim(),
+        itens: itensPedidoAtual,
+        subtotal: Number(t.subtotal.toFixed(2)),
+        desconto_tipo: t.descTipo,
+        desconto_valor: t.descValor,
+        desconto_reais: Number(t.descReais.toFixed(2)),
+        frete: t.frete,
+        total: Number(t.total.toFixed(2))
+      };
+    }
+
+    async function salvarPedido() {
+      if (!itensPedidoAtual.length) { alert('Adicione pelo menos 1 item ao pedido.'); return; }
+      const ped = montarObjetoPedido();
+      if (sb && currentUser) {
+        const { error } = await sb.from('pedidos').insert(ped);
+        if (error) { alert('Erro ao salvar: ' + error.message); return; }
+        await carregarDaNuvem();
+      } else {
+        pedidos.unshift({ id: 'ped_' + Date.now(), numero: pedidos.length + 1, created_at: new Date().toISOString(), ...ped });
+        localStorage.setItem('md3d_pedidos', JSON.stringify(pedidos));
+        renderizarHistoricoPedidos();
+      }
+      alert('Pedido salvo com sucesso!');
+    }
+
+    function copiarPedidoWhatsApp(btn) {
+      if (!itensPedidoAtual.length) { alert('Adicione itens ao pedido primeiro.'); return; }
+      const p = montarObjetoPedido();
+      let txt = `*MD3D.LAB — Pedido*\n`;
+      if (p.cliente_nome !== 'Cliente') txt += `Cliente: ${p.cliente_nome}\n`;
+      if (p.cliente_telefone) txt += `Tel: ${p.cliente_telefone}\n`;
+      if (p.cliente_endereco) txt += `Endereço: ${p.cliente_endereco}\n`;
+      txt += `\n*Itens:*\n`;
+      p.itens.forEach(it => {
+        txt += `• ${it.qtd > 1 ? it.qtd + 'x ' : ''}${it.nome}: ${brl(it.total)}\n`;
+      });
+      txt += `\n*Subtotal:* ${brl(p.subtotal)}\n`;
+      if (p.desconto_reais > 0) {
+        const lbl = p.desconto_tipo === 'pct' ? `Desconto ${p.desconto_valor}%` : 'Desconto';
+        txt += `*${lbl}:* -${brl(p.desconto_reais)}\n`;
+      }
+      if (p.frete > 0) txt += `*Frete:* ${brl(p.frete)}\n`;
+      txt += `*Total:* ${brl(p.total)}`;
+      if (p.forma_pagamento) txt += `\nPagamento: ${p.forma_pagamento}`;
+      if (p.previsao_entrega) txt += `\nPrevisão: ${p.previsao_entrega}`;
+      if (p.observacoes) txt += `\nObs: ${p.observacoes}`;
+
+      navigator.clipboard.writeText(txt).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copiado!';
+        setTimeout(() => btn.textContent = orig, 1500);
+      });
+    }
+
+    function imprimirPedido(pedidoPronto) {
+      const p = pedidoPronto || montarObjetoPedido();
+      if (!p.itens || !p.itens.length) { alert('Adicione itens ao pedido antes de gerar o PDF.'); return; }
+      const dataStr = p.created_at ? new Date(p.created_at).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR');
+      const numStr = p.numero ? `#${String(p.numero).padStart(4, '0')}` : '';
+
+      document.getElementById('printArea').innerHTML = `
+        <div class="p-header">
+          <div class="p-brand">
+            <img src="logo.png" onerror="this.style.display='none'" />
+            <div>
+              <h2>MD3D.LAB</h2>
+              <small>Impressão 3D Personalizada</small>
+            </div>
+          </div>
+          <div style="text-align:right; font-size:0.88rem;">
+            <strong>Pedido ${numStr}</strong><br>
+            Data: ${dataStr}
+          </div>
+        </div>
+
+        <div class="p-box">
+          <p><strong>Cliente:</strong> ${p.cliente_nome}</p>
+          ${p.cliente_telefone ? `<p><strong>Telefone:</strong> ${p.cliente_telefone}</p>` : ''}
+          ${p.cliente_endereco ? `<p><strong>Endereço:</strong> ${p.cliente_endereco}</p>` : ''}
+          ${p.forma_pagamento ? `<p><strong>Pagamento:</strong> ${p.forma_pagamento}</p>` : ''}
+          ${p.previsao_entrega ? `<p><strong>Previsão de entrega:</strong> ${p.previsao_entrega}</p>` : ''}
+          ${p.observacoes ? `<p><strong>Observações:</strong> ${p.observacoes}</p>` : ''}
+        </div>
+
+        <table class="p-table">
+          <thead>
+            <tr>
+              <th>Produto / Item</th>
+              <th class="num">Qtd</th>
+              <th class="num">Unitário</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${p.itens.map(it => `
+              <tr>
+                <td>${it.nome}</td>
+                <td class="num">${it.qtd}</td>
+                <td class="num">${brl(it.valor)}</td>
+                <td class="num"><strong>${brl(it.total)}</strong></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+
+        <div class="p-totals">
+          <div><span>Subtotal</span><span>${brl(p.subtotal)}</span></div>
+          ${p.desconto_reais > 0 ? `<div><span>Desconto${p.desconto_tipo === 'pct' ? ' (' + p.desconto_valor + '%)' : ''}</span><span>- ${brl(p.desconto_reais)}</span></div>` : ''}
+          ${p.frete > 0 ? `<div><span>Frete</span><span>${brl(p.frete)}</span></div>` : ''}
+          <div class="p-final"><span>Total</span><span>${brl(p.total)}</span></div>
+        </div>
+
+        <div class="p-footer">Obrigado pela preferência! • MD3D.LAB</div>
+      `;
+
+      document.body.classList.add('printing-order');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-order'), 500);
+    }
+
+    function limparPedidoAtual() {
+      ['cliNome', 'cliTel', 'cliEnd', 'cliEntrega', 'cliObs'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('descValor').value = 0;
+      document.getElementById('freteValor').value = 0;
+      itensPedidoAtual = [];
+      atualizarResumoPedido();
+    }
+
+    async function excluirPedido(id) {
+      if (!confirm('Excluir este pedido do histórico?')) return;
+      if (sb && currentUser) {
+        await sb.from('pedidos').delete().eq('id', id);
+        await carregarDaNuvem();
+      } else {
+        pedidos = pedidos.filter(p => p.id !== id);
+        localStorage.setItem('md3d_pedidos', JSON.stringify(pedidos));
+        renderizarHistoricoPedidos();
+      }
+    }
+
+    function renderizarHistoricoPedidos() {
+      document.getElementById('histCount').textContent = pedidos.length;
+      const el = document.getElementById('listaPedidos');
+      if (!pedidos.length) {
+        el.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Nenhum pedido salvo ainda.</p>';
+        return;
+      }
+      el.innerHTML = pedidos.map(p => {
+        const dt = p.created_at ? new Date(p.created_at).toLocaleDateString('pt-BR') : '';
+        return `
+          <div class="item-row">
+            <div class="item-info">
+              <strong>${p.cliente_nome} — <span style="color:var(--gold)">${brl(p.total)}</span></strong>
+              <div class="item-meta">${dt} • ${(p.itens || []).length} item(ns) • ${p.forma_pagamento || ''}</div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick='imprimirPedido(${JSON.stringify(p)})'>PDF</button>
+              <button type="button" class="btn btn-danger" onclick="excluirPedido('${p.id}')">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ====== INICIALIZAÇÃO ======
+    async function init() {
+      carregarFixos();
+      calcular();
+      renderizarCatalogo();
+      renderizarHistoricoPedidos();
+      if (sb) {
+        const { data } = await sb.auth.getSession();
+        currentUser = data.session ? data.session.user : null;
+        atualizarStatusSync();
+        if (currentUser) await carregarDaNuvem();
+      } else {
+        atualizarStatusSync();
+      }
+    }
+
+    init();
   </script>
 </body>
 </html>
