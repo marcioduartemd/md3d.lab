@@ -277,46 +277,99 @@
     .btn-danger { background: var(--red-bg); color: #f87171; border: 1px solid var(--red); padding: 6px 10px; font-size: 0.78rem; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; }
 
-    .img-upload-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    /* Multi-upload de fotos (até 5) */
+    .multi-img-box {
       background: var(--surface-2);
       border: 1px dashed var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 12px;
     }
-    .img-preview {
-      width: 68px;
-      height: 68px;
-      border-radius: 9px;
-      object-fit: cover;
-      background: #0d0d0d;
+    .multi-img-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .img-slot {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
       border: 1px solid var(--border);
-      flex-shrink: 0;
+      background: #0d0d0d;
+    }
+    .img-slot.is-cover { border: 2px solid var(--gold); }
+    .img-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-slot-badge {
+      position: absolute;
+      bottom: 3px;
+      left: 3px;
+      background: var(--gold);
+      color: #000;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .img-slot-del, .img-slot-star {
+      position: absolute;
+      top: 3px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--muted);
-      font-size: 0.72rem;
-      text-align: center;
-      overflow: hidden;
     }
-    .img-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .img-slot-del { right: 3px; background: rgba(198, 0, 0, 0.9); color: #fff; }
+    .img-slot-star { left: 3px; background: rgba(0, 0, 0, 0.75); color: var(--gold); }
+    .img-slot-empty {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      border: 1px dashed #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #444;
+      font-size: 0.72rem;
+    }
 
+    /* Miniatura na lista do catálogo com contador de fotos */
+    .thumb-wrap {
+      position: relative;
+      flex-shrink: 0;
+      cursor: zoom-in;
+    }
     .prod-thumb {
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       border-radius: 9px;
       object-fit: cover;
       border: 1px solid var(--border);
-      flex-shrink: 0;
-      cursor: zoom-in;
+      display: block;
       background: #0d0d0d;
     }
+    .thumb-count {
+      position: absolute;
+      bottom: 3px;
+      right: 3px;
+      background: rgba(0, 0, 0, 0.82);
+      color: var(--gold);
+      border: 1px solid rgba(255, 196, 0, 0.5);
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      line-height: 1.2;
+    }
     .prod-thumb-empty {
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       border-radius: 9px;
       border: 1px dashed var(--border);
       flex-shrink: 0;
@@ -402,7 +455,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(0, 0, 0, 0.92);
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -418,20 +471,82 @@
       max-width: 380px;
     }
 
+    /* Galeria Lightbox para mostrar ao cliente */
     .lightbox-box {
-      max-width: 92vw;
-      max-height: 92vh;
+      width: 100%;
+      max-width: 540px;
+      max-height: 94vh;
       text-align: center;
       position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
-    .lightbox-box img {
+    .lightbox-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-stage img {
       max-width: 100%;
-      max-height: 68vh;
+      max-height: 60vh;
       border-radius: 12px;
       border: 2px solid var(--gold);
       object-fit: contain;
       background: #000;
+      user-select: none;
     }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      background: rgba(0, 0, 0, 0.75);
+      color: var(--gold);
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-prev { left: 6px; }
+    .lb-next { right: 6px; }
+    .lb-counter {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .lb-thumbs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .lb-thumbs img {
+      width: 48px;
+      height: 48px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 2px solid transparent;
+      opacity: 0.55;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .lb-thumbs img.active { border-color: var(--gold); opacity: 1; }
     .lightbox-caption {
       margin-top: 10px;
       font-size: 1.05rem;
@@ -652,7 +767,6 @@
           <button type="button" class="btn btn-secondary btn-sm" id="btnCancelEdit" style="display:none;" onclick="limparFormProduto()">Cancelar edição</button>
         </div>
         <input type="hidden" id="prodId" />
-        <input type="hidden" id="prodImgAtual" />
 
         <div class="field">
           <label for="prodNome">Nome do produto</label>
@@ -665,13 +779,10 @@
         </div>
 
         <div class="field">
-          <label>Foto do produto (alta qualidade para mostrar ao cliente)</label>
-          <div class="img-upload-box">
-            <div class="img-preview" id="prodImgPreview">Sem foto</div>
-            <div style="flex:1;">
-              <input type="file" id="prodImgInput" accept="image/*" style="padding:6px; font-size:0.8rem;" onchange="previsualizarImagem(this)" />
-              <button type="button" class="reset-link" id="btnRemoverImg" style="display:none;" onclick="removerImagemForm()">Remover foto</button>
-            </div>
+          <label>Fotos do produto (<span id="fotosCountLabel">0</span> / 5) — toque em ★ para definir a capa</label>
+          <div class="multi-img-box">
+            <div class="multi-img-grid" id="fotosPreviewGrid"></div>
+            <input type="file" id="prodImgInput" accept="image/*" multiple style="padding:6px; font-size:0.8rem;" onchange="adicionarFotosForm(this)" />
           </div>
         </div>
 
@@ -688,7 +799,7 @@
       <div class="card">
         <div class="section-title">
           <span>Meus Produtos (<span id="catCount">0</span>)</span>
-          <span style="font-size:0.7rem; color:var(--muted); text-transform:none;">Toque na foto para ampliar</span>
+          <span style="font-size:0.7rem; color:var(--muted); text-transform:none;">Toque na foto para ver ângulos</span>
         </div>
         <div class="field">
           <input type="text" id="buscaProduto" placeholder="Buscar produto ou descrição..." oninput="renderizarCatalogo()" />
@@ -880,10 +991,16 @@
     </div>
   </div>
 
-  <!-- MODAL ZOOM DA FOTO (MOSTRAR AO CLIENTE) -->
+  <!-- MODAL GALERIA DE FOTOS (MOSTRAR AO CLIENTE) -->
   <div class="modal-backdrop no-print" id="lightboxModal" onclick="fecharLightbox()">
     <div class="lightbox-box" onclick="event.stopPropagation()">
-      <img id="lightboxImg" src="" alt="Produto" />
+      <div class="lightbox-stage" id="lightboxStage">
+        <button type="button" class="lb-nav lb-prev" id="lbPrev" onclick="mudarFotoLightbox(-1)">‹</button>
+        <img id="lightboxImg" src="" alt="Produto" />
+        <button type="button" class="lb-nav lb-next" id="lbNext" onclick="mudarFotoLightbox(1)">›</button>
+        <span class="lb-counter" id="lbCounter"></span>
+      </div>
+      <div class="lb-thumbs" id="lbThumbs"></div>
       <div class="lightbox-caption" id="lightboxCaption"></div>
       <div class="lightbox-desc" id="lightboxDesc"></div>
       <button type="button" class="btn btn-secondary btn-sm" style="margin-top:12px;" onclick="fecharLightbox()">Fechar</button>
@@ -897,6 +1014,7 @@
     // ====== CONFIGURAÇÃO DO SUPABASE ======
     const SUPABASE_URL = 'https://jciigfwvyiwsdgmgmqsc.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_j9U5gnvhqvalhNZArGoIFw_MYSvaf35';
+    const MAX_FOTOS = 5;
 
     let sb = null;
     let currentUser = null;
@@ -914,10 +1032,24 @@
     let clientes = JSON.parse(localStorage.getItem('md3d_clientes') || '[]');
     let pedidos = JSON.parse(localStorage.getItem('md3d_pedidos') || '[]');
     let itensPedidoAtual = [];
-    let arquivoImagemSelecionado = null;
+
+    // Lista temporária de fotos no formulário do produto: [{ url?, file?, previewUrl }]
+    let fotosFormAtual = [];
+
+    // Estado da galeria Lightbox
+    let lbFotos = [];
+    let lbIndex = 0;
+    let touchStartX = 0;
 
     function brl(v) { return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    function getImagensProduto(p) {
+      if (!p) return [];
+      if (Array.isArray(p.imagens) && p.imagens.length) return p.imagens.filter(Boolean);
+      if (p.imagem) return [p.imagem];
+      return [];
+    }
 
     function renderFallbackLogo() {
       document.getElementById('logoWrap').innerHTML = `
@@ -941,18 +1073,118 @@
       if (btn) btn.classList.add('active');
     }
 
-    // ====== LIGHTBOX (ZOOM DA FOTO) ======
+    // ====== GALERIA LIGHTBOX (MÚLTIPLOS ÂNGULOS) ======
     function abrirLightboxProduto(id) {
       const p = produtos.find(x => x.id === id);
-      if (!p || !p.imagem) return;
-      document.getElementById('lightboxImg').src = p.imagem;
+      const imgs = getImagensProduto(p);
+      if (!imgs.length) return;
+      lbFotos = imgs;
+      lbIndex = 0;
       document.getElementById('lightboxCaption').textContent = `${p.nome} — ${brl(p.preco_venda)}`;
       document.getElementById('lightboxDesc').textContent = p.descricao || '';
+      atualizarLightboxUI();
       document.getElementById('lightboxModal').classList.add('open');
     }
+
+    function atualizarLightboxUI() {
+      const multi = lbFotos.length > 1;
+      document.getElementById('lightboxImg').src = lbFotos[lbIndex];
+      document.getElementById('lbPrev').style.display = multi ? 'flex' : 'none';
+      document.getElementById('lbNext').style.display = multi ? 'flex' : 'none';
+      const counter = document.getElementById('lbCounter');
+      counter.style.display = multi ? 'block' : 'none';
+      counter.textContent = `${lbIndex + 1} / ${lbFotos.length}`;
+
+      const thumbsEl = document.getElementById('lbThumbs');
+      if (multi) {
+        thumbsEl.innerHTML = lbFotos.map((url, idx) => `
+          <img src="${esc(url)}" class="${idx === lbIndex ? 'active' : ''}" onclick="irParaFotoLightbox(${idx})" />
+        `).join('');
+      } else {
+        thumbsEl.innerHTML = '';
+      }
+    }
+
+    function mudarFotoLightbox(delta) {
+      if (lbFotos.length <= 1) return;
+      lbIndex = (lbIndex + delta + lbFotos.length) % lbFotos.length;
+      atualizarLightboxUI();
+    }
+
+    function irParaFotoLightbox(idx) {
+      lbIndex = idx;
+      atualizarLightboxUI();
+    }
+
     function fecharLightbox() { document.getElementById('lightboxModal').classList.remove('open'); }
 
-    // ====== PROCESSAMENTO DE IMAGEM (ALTA QUALIDADE 1080px) ======
+    // Swipe no celular e setas no teclado para a galeria
+    document.getElementById('lightboxStage').addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    document.getElementById('lightboxStage').addEventListener('touchend', e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 40) mudarFotoLightbox(diff < 0 ? 1 : -1);
+    }, { passive: true });
+    document.addEventListener('keydown', e => {
+      if (!document.getElementById('lightboxModal').classList.contains('open')) return;
+      if (e.key === 'ArrowRight') mudarFotoLightbox(1);
+      if (e.key === 'ArrowLeft') mudarFotoLightbox(-1);
+      if (e.key === 'Escape') fecharLightbox();
+    });
+
+    // ====== GERENCIAMENTO DE ATÉ 5 FOTOS NO FORMULÁRIO ======
+    function renderizarFotosForm() {
+      document.getElementById('fotosCountLabel').textContent = fotosFormAtual.length;
+      const grid = document.getElementById('fotosPreviewGrid');
+      let html = '';
+
+      fotosFormAtual.forEach((f, idx) => {
+        const isCover = idx === 0;
+        html += `
+          <div class="img-slot ${isCover ? 'is-cover' : ''}">
+            <img src="${esc(f.previewUrl)}" alt="Foto ${idx + 1}" />
+            ${isCover
+              ? '<span class="img-slot-badge">Capa</span>'
+              : `<button type="button" class="img-slot-star" title="Definir como capa" onclick="definirCapaFoto(${idx})">★</button>`}
+            <button type="button" class="img-slot-del" title="Remover foto" onclick="removerFotoForm(${idx})">✕</button>
+          </div>`;
+      });
+
+      for (let i = fotosFormAtual.length; i < MAX_FOTOS; i++) {
+        html += `<div class="img-slot-empty">${i + 1}</div>`;
+      }
+
+      grid.innerHTML = html;
+      document.getElementById('prodImgInput').disabled = fotosFormAtual.length >= MAX_FOTOS;
+    }
+
+    function adicionarFotosForm(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const vagas = MAX_FOTOS - fotosFormAtual.length;
+      if (files.length > vagas) {
+        alert(`Máximo de ${MAX_FOTOS} fotos por produto. Adicionando apenas ${vagas} foto(s).`);
+      }
+      files.slice(0, vagas).forEach(file => {
+        fotosFormAtual.push({ file, previewUrl: URL.createObjectURL(file) });
+      });
+      input.value = '';
+      renderizarFotosForm();
+    }
+
+    function removerFotoForm(idx) {
+      fotosFormAtual.splice(idx, 1);
+      renderizarFotosForm();
+    }
+
+    function definirCapaFoto(idx) {
+      if (idx <= 0 || idx >= fotosFormAtual.length) return;
+      const [escolhida] = fotosFormAtual.splice(idx, 1);
+      fotosFormAtual.unshift(escolhida);
+      renderizarFotosForm();
+    }
+
     function processarImagem(file, maxDim = 1080, quality = 0.85) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -980,23 +1212,6 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-    }
-
-    function previsualizarImagem(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      arquivoImagemSelecionado = file;
-      const url = URL.createObjectURL(file);
-      document.getElementById('prodImgPreview').innerHTML = `<img src="${url}" alt="Prévia" />`;
-      document.getElementById('btnRemoverImg').style.display = 'inline-block';
-    }
-
-    function removerImagemForm() {
-      arquivoImagemSelecionado = null;
-      document.getElementById('prodImgInput').value = '';
-      document.getElementById('prodImgAtual').value = '';
-      document.getElementById('prodImgPreview').innerHTML = 'Sem foto';
-      document.getElementById('btnRemoverImg').style.display = 'none';
     }
 
     // ====== AUTENTICAÇÃO & SYNC SUPABASE ======
@@ -1197,25 +1412,30 @@
       if (!nome) { alert('Digite o nome do produto.'); return; }
 
       btn.disabled = true;
-      btn.textContent = 'Salvando...';
+      btn.textContent = 'Enviando fotos...';
 
       try {
-        let imagemUrl = document.getElementById('prodImgAtual').value || null;
+        const urlsFinais = [];
 
-        if (arquivoImagemSelecionado) {
-          const { blob } = await processarImagem(arquivoImagemSelecionado, 1080, 0.85);
-          if (sb && currentUser) {
-            const path = `${currentUser.id}/${Date.now()}.jpg`;
-            const { error: upErr } = await sb.storage.from('produtos').upload(path, blob, {
-              contentType: 'image/jpeg',
-              upsert: true
-            });
-            if (upErr) throw upErr;
-            const { data: pub } = sb.storage.from('produtos').getPublicUrl(path);
-            imagemUrl = pub.publicUrl;
-          } else {
-            const localImg = await processarImagem(arquivoImagemSelecionado, 600, 0.75);
-            imagemUrl = localImg.dataUrl;
+        for (let i = 0; i < fotosFormAtual.length; i++) {
+          const item = fotosFormAtual[i];
+          if (item.file) {
+            if (sb && currentUser) {
+              const { blob } = await processarImagem(item.file, 1080, 0.85);
+              const path = `${currentUser.id}/${Date.now()}_${i}.jpg`;
+              const { error: upErr } = await sb.storage.from('produtos').upload(path, blob, {
+                contentType: 'image/jpeg',
+                upsert: true
+              });
+              if (upErr) throw upErr;
+              const { data: pub } = sb.storage.from('produtos').getPublicUrl(path);
+              urlsFinais.push(pub.publicUrl);
+            } else {
+              const localImg = await processarImagem(item.file, 600, 0.72);
+              urlsFinais.push(localImg.dataUrl);
+            }
+          } else if (item.url) {
+            urlsFinais.push(item.url);
           }
         }
 
@@ -1226,7 +1446,8 @@
           tempo_horas: parseFloat(document.getElementById('prodHoras').value) || 0,
           custo: parseFloat(document.getElementById('prodCusto').value) || 0,
           preco_venda: parseFloat(document.getElementById('prodPreco').value) || 0,
-          imagem: imagemUrl
+          imagem: urlsFinais[0] || null,
+          imagens: urlsFinais
         };
 
         if (sb && currentUser) {
@@ -1256,7 +1477,6 @@
     function editarProduto(id) {
       const p = produtos.find(x => x.id === id);
       if (!p) return;
-      arquivoImagemSelecionado = null;
       document.getElementById('prodImgInput').value = '';
       document.getElementById('prodId').value = p.id;
       document.getElementById('prodNome').value = p.nome;
@@ -1265,24 +1485,19 @@
       document.getElementById('prodHoras').value = p.tempo_horas;
       document.getElementById('prodCusto').value = p.custo;
       document.getElementById('prodPreco').value = p.preco_venda;
-      document.getElementById('prodImgAtual').value = p.imagem || '';
-      if (p.imagem) {
-        document.getElementById('prodImgPreview').innerHTML = `<img src="${esc(p.imagem)}" alt="Prévia" />`;
-        document.getElementById('btnRemoverImg').style.display = 'inline-block';
-      } else {
-        document.getElementById('prodImgPreview').innerHTML = 'Sem foto';
-        document.getElementById('btnRemoverImg').style.display = 'none';
-      }
+
+      fotosFormAtual = getImagensProduto(p).slice(0, MAX_FOTOS).map(url => ({ url, previewUrl: url }));
+      renderizarFotosForm();
+
       document.getElementById('catFormTitle').textContent = 'Editando Produto';
       document.getElementById('btnCancelEdit').style.display = 'inline-block';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function limparFormProduto() {
-      ['prodId', 'prodNome', 'prodDesc', 'prodFilamento', 'prodHoras', 'prodCusto', 'prodPreco', 'prodImgAtual', 'prodImgInput'].forEach(id => document.getElementById(id).value = '');
-      arquivoImagemSelecionado = null;
-      document.getElementById('prodImgPreview').innerHTML = 'Sem foto';
-      document.getElementById('btnRemoverImg').style.display = 'none';
+      ['prodId', 'prodNome', 'prodDesc', 'prodFilamento', 'prodHoras', 'prodCusto', 'prodPreco', 'prodImgInput'].forEach(id => document.getElementById(id).value = '');
+      fotosFormAtual = [];
+      renderizarFotosForm();
       document.getElementById('catFormTitle').textContent = 'Cadastrar Produto';
       document.getElementById('btnCancelEdit').style.display = 'none';
     }
@@ -1313,8 +1528,12 @@
       } else {
         listEl.innerHTML = filtrados.map(p => {
           const lucro = (p.preco_venda || 0) - (p.custo || 0);
-          const thumbHtml = p.imagem
-            ? `<img class="prod-thumb" src="${esc(p.imagem)}" alt="${esc(p.nome)}" onclick="abrirLightboxProduto('${p.id}')" />`
+          const imgs = getImagensProduto(p);
+          const thumbHtml = imgs.length
+            ? `<div class="thumb-wrap" onclick="abrirLightboxProduto('${p.id}')">
+                 <img class="prod-thumb" src="${esc(imgs[0])}" alt="${esc(p.nome)}" />
+                 ${imgs.length > 1 ? `<span class="thumb-count">1/${imgs.length}</span>` : ''}
+               </div>`
             : `<div class="prod-thumb-empty">📷</div>`;
           const descHtml = p.descricao ? `<div class="item-desc">${esc(p.descricao)}</div>` : '';
           return `
@@ -1491,6 +1710,7 @@
     function adicionarItemPedido() {
       const prodId = document.getElementById('selProduto').value;
       const prod = produtos.find(x => x.id === prodId);
+      const capa = getImagensProduto(prod)[0] || null;
       const nome = document.getElementById('itemNome').value.trim();
       const qtd = Math.max(1, parseInt(document.getElementById('itemQtd').value) || 1);
       const valor = parseFloat(document.getElementById('itemValor').value) || 0;
@@ -1500,7 +1720,7 @@
         qtd,
         valor,
         total: qtd * valor,
-        imagem: prod && prod.imagem ? prod.imagem : null
+        imagem: capa
       });
       document.getElementById('selProduto').value = '';
       document.getElementById('itemNome').value = '';
@@ -1752,6 +1972,7 @@
     async function init() {
       carregarFixos();
       calcular();
+      renderizarFotosForm();
       renderizarCatalogo();
       renderizarClientes();
       renderizarHistoricoPedidos();
