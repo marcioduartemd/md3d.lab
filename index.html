@@ -187,6 +187,75 @@
 
     .pill.active { background: var(--gold); color: #000; border-color: var(--gold); }
 
+    /* Categorias */
+    .cat-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cat-add-row input {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .cat-add-row input:focus { border-color: var(--gold); }
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .cat-chip:hover { border-color: var(--gold); }
+    .cat-chip.active {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+    }
+    .cat-chip-del {
+      background: rgba(0, 0, 0, 0.25);
+      border: none;
+      color: inherit;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cat-chip-del:hover { background: var(--red); color: #fff; }
+    .cat-tag {
+      display: inline-block;
+      background: rgba(255, 196, 0, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(255, 196, 0, 0.35);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      margin-top: 3px;
+    }
+
     .result-card {
       background: linear-gradient(145deg, #161616, #0d0d0d);
       border: 1.5px solid var(--gold);
@@ -479,7 +548,7 @@
       max-width: 380px;
     }
 
-    /* Popup Ficha / Vitrine do Produto (para mostrar ao cliente) */
+    /* Popup Ficha / Vitrine do Produto */
     .product-modal {
       background: var(--surface);
       border: 1.5px solid var(--gold);
@@ -800,9 +869,17 @@
         </div>
         <input type="hidden" id="prodId" />
 
-        <div class="field">
-          <label for="prodNome">Nome do produto</label>
-          <input type="text" id="prodNome" placeholder="Ex.: Sagrada Família" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="prodNome">Nome do produto</label>
+            <input type="text" id="prodNome" placeholder="Ex.: Sagrada Família" />
+          </div>
+          <div class="field">
+            <label for="prodCategoria">Categoria</label>
+            <select id="prodCategoria">
+              <option value="">Sem categoria</option>
+            </select>
+          </div>
         </div>
 
         <div class="field">
@@ -826,6 +903,19 @@
         </div>
 
         <button type="button" class="btn btn-primary" id="btnSalvarProd" style="width:100%;" onclick="salvarProduto()">Salvar Produto</button>
+      </div>
+
+      <!-- NOVA SEÇÃO: CATEGORIAS -->
+      <div class="card">
+        <div class="section-title">
+          <span>Categorias</span>
+          <span style="font-size:0.7rem; color:var(--muted); text-transform:none;">Toque para filtrar os produtos</span>
+        </div>
+        <div class="cat-add-row">
+          <input type="text" id="novaCategoriaInput" placeholder="Nova categoria (ex.: Religiosos, Natalinos, Escolar...)" onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarCategoria();}" />
+          <button type="button" class="btn btn-primary btn-sm" style="padding:0 14px;" onclick="adicionarCategoria()">+ Adicionar</button>
+        </div>
+        <div class="cat-pills" id="listaCategoriasFiltro"></div>
       </div>
 
       <div class="card">
@@ -1027,7 +1117,7 @@
   <div class="modal-backdrop no-print" id="productModal" onclick="fecharFichaProduto()">
     <div class="product-modal" onclick="event.stopPropagation()">
       <div class="pm-topbar">
-        <span class="pm-brand">MD3D.LAB • Catálogo</span>
+        <span class="pm-brand" id="pmBrand">MD3D.LAB • Catálogo</span>
         <button type="button" class="btn btn-secondary btn-sm" onclick="fecharFichaProduto()">✕ Fechar</button>
       </div>
 
@@ -1076,11 +1166,13 @@
     let ultimoCalculo = { nome: '', pesoUnit: 0, tempoUnit: 0, custoUnit: 0, precoUnit: 0 };
 
     let produtos = JSON.parse(localStorage.getItem('md3d_produtos') || '[]');
+    let categorias = JSON.parse(localStorage.getItem('md3d_categorias') || '[]');
     let clientes = JSON.parse(localStorage.getItem('md3d_clientes') || '[]');
     let pedidos = JSON.parse(localStorage.getItem('md3d_pedidos') || '[]');
     let itensPedidoAtual = [];
+    let categoriaFiltro = 'todas';
 
-    // Lista temporária de fotos no formulário do produto: [{ url?, file?, previewUrl }]
+    // Lista temporária de fotos no formulário do produto
     let fotosFormAtual = [];
 
     // Estado da Ficha / Vitrine do Produto
@@ -1121,6 +1213,91 @@
       if (btn) btn.classList.add('active');
     }
 
+    // ====== CATEGORIAS ======
+    async function adicionarCategoria() {
+      const input = document.getElementById('novaCategoriaInput');
+      const nome = input.value.trim();
+      if (!nome) return;
+      if (categorias.some(c => (c.nome || '').toLowerCase() === nome.toLowerCase())) {
+        alert('Essa categoria já existe.');
+        return;
+      }
+
+      if (sb && currentUser) {
+        const { error } = await sb.from('categorias').insert({ nome });
+        if (error) { alert('Erro ao salvar categoria: ' + error.message); return; }
+        input.value = '';
+        await carregarDaNuvem();
+      } else {
+        categorias.push({ id: 'cat_' + Date.now(), nome });
+        categorias.sort((a, b) => a.nome.localeCompare(b.nome));
+        localStorage.setItem('md3d_categorias', JSON.stringify(categorias));
+        input.value = '';
+        renderizarCategorias();
+      }
+    }
+
+    async function excluirCategoria(id, nome, event) {
+      if (event) event.stopPropagation();
+      if (!confirm(`Excluir a categoria "${nome}"? Os produtos não serão apagados.`)) return;
+
+      if (categoriaFiltro === nome) categoriaFiltro = 'todas';
+
+      if (sb && currentUser) {
+        await sb.from('categorias').delete().eq('id', id);
+        await carregarDaNuvem();
+      } else {
+        categorias = categorias.filter(c => c.id !== id);
+        localStorage.setItem('md3d_categorias', JSON.stringify(categorias));
+        renderizarCategorias();
+        renderizarCatalogo();
+      }
+    }
+
+    function selecionarCategoriaFiltro(cat) {
+      categoriaFiltro = cat;
+      renderizarCategorias();
+      renderizarCatalogo();
+    }
+
+    function renderizarCategorias() {
+      // Atualiza o select no formulário de Cadastrar Produto
+      const sel = document.getElementById('prodCategoria');
+      const valorAtual = sel.value;
+      sel.innerHTML = '<option value="">Sem categoria</option>' +
+        categorias.map(c => `<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join('');
+      sel.value = valorAtual;
+
+      // Monta os botões de filtro
+      const container = document.getElementById('listaCategoriasFiltro');
+      const semCatCount = produtos.filter(p => !p.categoria || !p.categoria.trim()).length;
+
+      let html = `
+        <button type="button" class="cat-chip ${categoriaFiltro === 'todas' ? 'active' : ''}" onclick="selecionarCategoriaFiltro('todas')">
+          Todas (${produtos.length})
+        </button>`;
+
+      categorias.forEach(c => {
+        const qtd = produtos.filter(p => (p.categoria || '') === c.nome).length;
+        const active = categoriaFiltro === c.nome ? 'active' : '';
+        const nomeJs = c.nome.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        html += `
+          <span class="cat-chip ${active}" onclick="selecionarCategoriaFiltro('${nomeJs}')">
+            ${esc(c.nome)} (${qtd})
+            <button type="button" class="cat-chip-del" title="Excluir categoria" onclick="excluirCategoria('${c.id}', '${nomeJs}', event)">✕</button>
+          </span>`;
+      });
+
+      if (semCatCount > 0 && categorias.length > 0) {
+        html += `
+          <button type="button" class="cat-chip ${categoriaFiltro === 'sem_categoria' ? 'active' : ''}" onclick="selecionarCategoriaFiltro('sem_categoria')">
+            Sem categoria (${semCatCount})
+          </button>`;
+      }
+
+      container.innerHTML = html;
+    }
+
     // ====== POPUP FICHA / VITRINE DO PRODUTO ======
     function abrirFichaProduto(id) {
       const p = produtos.find(x => x.id === id);
@@ -1129,6 +1306,7 @@
       fichaFotos = getImagensProduto(p);
       fichaIndex = 0;
 
+      document.getElementById('pmBrand').textContent = p.categoria ? `MD3D.LAB • ${p.categoria}` : 'MD3D.LAB • Catálogo';
       document.getElementById('pmTitle').textContent = p.nome || 'Produto';
       document.getElementById('pmPrice').textContent = brl(p.preco_venda);
 
@@ -1228,7 +1406,6 @@
       });
     }
 
-    // Swipe no celular e setas no teclado para a ficha do produto
     document.getElementById('pmStage').addEventListener('touchstart', e => {
       touchStartX = e.changedTouches[0].screenX;
     }, { passive: true });
@@ -1366,14 +1543,17 @@
 
     async function carregarDaNuvem() {
       if (!sb || !currentUser) return;
-      const [resP, resC, resO] = await Promise.all([
+      const [resP, resCat, resC, resO] = await Promise.all([
         sb.from('produtos').select('*').order('nome', { ascending: true }),
+        sb.from('categorias').select('*').order('nome', { ascending: true }),
         sb.from('clientes').select('*').order('nome', { ascending: true }),
         sb.from('pedidos').select('*').order('created_at', { ascending: false }).limit(50)
       ]);
       if (resP.data) { produtos = resP.data; localStorage.setItem('md3d_produtos', JSON.stringify(produtos)); }
+      if (resCat.data) { categorias = resCat.data; localStorage.setItem('md3d_categorias', JSON.stringify(categorias)); }
       if (resC.data) { clientes = resC.data; localStorage.setItem('md3d_clientes', JSON.stringify(clientes)); }
       if (resO.data) { pedidos = resO.data; localStorage.setItem('md3d_pedidos', JSON.stringify(pedidos)); }
+      renderizarCategorias();
       renderizarCatalogo();
       renderizarClientes();
       renderizarHistoricoPedidos();
@@ -1522,7 +1702,7 @@
       if (!nome) { alert('Digite o nome do produto.'); return; }
 
       btn.disabled = true;
-      btn.textContent = 'Enviando fotos...';
+      btn.textContent = 'Salvando...';
 
       try {
         const urlsFinais = [];
@@ -1551,6 +1731,7 @@
 
         const payload = {
           nome,
+          categoria: document.getElementById('prodCategoria').value || null,
           descricao: document.getElementById('prodDesc').value.trim(),
           filamento_g: parseFloat(document.getElementById('prodFilamento').value) || 0,
           tempo_horas: parseFloat(document.getElementById('prodHoras').value) || 0,
@@ -1573,6 +1754,7 @@
             produtos.push({ id: 'loc_' + Date.now(), ...payload });
           }
           localStorage.setItem('md3d_produtos', JSON.stringify(produtos));
+          renderizarCategorias();
           renderizarCatalogo();
         }
         limparFormProduto();
@@ -1590,6 +1772,7 @@
       document.getElementById('prodImgInput').value = '';
       document.getElementById('prodId').value = p.id;
       document.getElementById('prodNome').value = p.nome;
+      document.getElementById('prodCategoria').value = p.categoria || '';
       document.getElementById('prodDesc').value = p.descricao || '';
       document.getElementById('prodFilamento').value = p.filamento_g;
       document.getElementById('prodHoras').value = p.tempo_horas;
@@ -1605,7 +1788,7 @@
     }
 
     function limparFormProduto() {
-      ['prodId', 'prodNome', 'prodDesc', 'prodFilamento', 'prodHoras', 'prodCusto', 'prodPreco', 'prodImgInput'].forEach(id => document.getElementById(id).value = '');
+      ['prodId', 'prodNome', 'prodCategoria', 'prodDesc', 'prodFilamento', 'prodHoras', 'prodCusto', 'prodPreco', 'prodImgInput'].forEach(id => document.getElementById(id).value = '');
       fotosFormAtual = [];
       renderizarFotosForm();
       document.getElementById('catFormTitle').textContent = 'Cadastrar Produto';
@@ -1620,21 +1803,28 @@
       } else {
         produtos = produtos.filter(p => p.id !== id);
         localStorage.setItem('md3d_produtos', JSON.stringify(produtos));
+        renderizarCategorias();
         renderizarCatalogo();
       }
     }
 
     function renderizarCatalogo() {
       const busca = (document.getElementById('buscaProduto').value || '').toLowerCase();
-      const filtrados = produtos.filter(p =>
-        (p.nome || '').toLowerCase().includes(busca) ||
-        (p.descricao || '').toLowerCase().includes(busca)
-      );
-      document.getElementById('catCount').textContent = produtos.length;
+      const filtrados = produtos.filter(p => {
+        const matchBusca = (p.nome || '').toLowerCase().includes(busca) ||
+          (p.descricao || '').toLowerCase().includes(busca) ||
+          (p.categoria || '').toLowerCase().includes(busca);
+        if (!matchBusca) return false;
+        if (categoriaFiltro === 'todas') return true;
+        if (categoriaFiltro === 'sem_categoria') return !p.categoria || !p.categoria.trim();
+        return (p.categoria || '') === categoriaFiltro;
+      });
+
+      document.getElementById('catCount').textContent = filtrados.length;
 
       const listEl = document.getElementById('listaProdutos');
       if (!filtrados.length) {
-        listEl.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Nenhum produto cadastrado ainda.</p>';
+        listEl.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Nenhum produto encontrado nesta categoria.</p>';
       } else {
         listEl.innerHTML = filtrados.map(p => {
           const lucro = (p.preco_venda || 0) - (p.custo || 0);
@@ -1645,6 +1835,7 @@
                  ${imgs.length > 1 ? `<span class="thumb-count">1/${imgs.length}</span>` : ''}
                </div>`
             : `<div class="prod-thumb-empty" onclick="abrirFichaProduto('${p.id}')">📷</div>`;
+          const catTagHtml = p.categoria ? `<span class="cat-tag">${esc(p.categoria)}</span>` : '';
           const descHtml = p.descricao ? `<div class="item-desc">${esc(p.descricao)}</div>` : '';
           return `
             <div class="item-row">
@@ -1652,6 +1843,7 @@
                 ${thumbHtml}
                 <div class="item-info">
                   <strong class="prod-title-link" onclick="abrirFichaProduto('${p.id}')">${esc(p.nome)} — <span style="color:var(--gold)">${brl(p.preco_venda)}</span></strong>
+                  ${catTagHtml}
                   <div class="item-meta">
                     ${p.filamento_g}g • ${p.tempo_horas}h • Custo: ${brl(p.custo)} • <span style="color:#4ade80">Lucro: ${brl(lucro)}</span>
                   </div>
@@ -2083,6 +2275,7 @@
       carregarFixos();
       calcular();
       renderizarFotosForm();
+      renderizarCategorias();
       renderizarCatalogo();
       renderizarClientes();
       renderizarHistoricoPedidos();
