@@ -188,11 +188,7 @@
     .pill.active { background: var(--gold); color: #000; border-color: var(--gold); }
 
     /* Categorias */
-    .cat-add-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .cat-add-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .cat-add-row input {
       flex: 1;
       background: var(--surface-2);
@@ -204,11 +200,7 @@
       outline: none;
     }
     .cat-add-row input:focus { border-color: var(--gold); }
-    .cat-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 7px; }
     .cat-chip {
       display: inline-flex;
       align-items: center;
@@ -224,11 +216,7 @@
       transition: 0.15s;
     }
     .cat-chip:hover { border-color: var(--gold); }
-    .cat-chip.active {
-      background: var(--gold);
-      color: #000;
-      border-color: var(--gold);
-    }
+    .cat-chip.active { background: var(--gold); color: #000; border-color: var(--gold); }
     .cat-chip-del {
       background: rgba(0, 0, 0, 0.25);
       border: none;
@@ -254,7 +242,64 @@
       padding: 1px 7px;
       border-radius: 99px;
       margin-top: 3px;
+      margin-right: 4px;
     }
+
+    /* Estoque e Vendas na lista */
+    .stock-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .stock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #121212;
+    }
+    .stock-pill.ok { border-color: var(--green); color: #4ade80; background: var(--green-bg); }
+    .stock-pill.zero { border-color: #444; color: var(--muted); }
+    .stock-pill.sold { border-color: rgba(255, 196, 0, 0.45); color: var(--gold); cursor: pointer; }
+    .stock-pill.sold:hover { background: rgba(255, 196, 0, 0.15); }
+    .qty-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .edit-banner {
+      display: none;
+      background: rgba(255, 196, 0, 0.14);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .edit-banner.show { display: flex; }
 
     .result-card {
       background: linear-gradient(145deg, #161616, #0d0d0d);
@@ -410,11 +455,7 @@
     }
 
     /* Miniatura na lista do catálogo */
-    .thumb-wrap {
-      position: relative;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
+    .thumb-wrap { position: relative; flex-shrink: 0; cursor: pointer; }
     .prod-thumb {
       width: 60px;
       height: 60px;
@@ -463,17 +504,14 @@
       border-radius: 10px;
       margin-bottom: 8px;
     }
-    .item-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
-    .item-info { min-width: 0; }
+    .item-left { display: flex; align-items: flex-start; gap: 11px; min-width: 0; flex: 1; }
+    .item-info { min-width: 0; flex: 1; }
     .item-info strong { display: block; font-size: 0.94rem; color: var(--text); }
-    .prod-title-link {
-      cursor: pointer;
-      transition: color 0.15s;
-    }
+    .prod-title-link { cursor: pointer; transition: color 0.15s; }
     .prod-title-link:hover { color: var(--gold); text-decoration: underline; }
     .item-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
     .item-desc { font-size: 0.8rem; color: #d4d4d4; margin-top: 4px; white-space: pre-line; }
-    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
 
     .order-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-bottom: 12px; }
     .order-table th, .order-table td {
@@ -545,7 +583,38 @@
       border-radius: var(--radius);
       padding: 20px;
       width: 100%;
-      max-width: 380px;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    /* Resumo de vendas no modal */
+    .sales-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-box span { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .stat-box strong { display: block; font-size: 1.05rem; color: var(--gold); margin-top: 2px; }
+
+    .buyer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
     }
 
     /* Popup Ficha / Vitrine do Produto */
@@ -593,12 +662,7 @@
       display: block;
       user-select: none;
     }
-    .pm-no-img {
-      padding: 46px 20px;
-      color: var(--muted);
-      font-size: 0.9rem;
-      text-align: center;
-    }
+    .pm-no-img { padding: 46px 20px; color: var(--muted); font-size: 0.9rem; text-align: center; }
     .lb-nav {
       position: absolute;
       top: 50%;
@@ -630,13 +694,7 @@
       border-radius: 99px;
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
-    .lb-thumbs {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
+    .lb-thumbs { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
     .lb-thumbs img {
       width: 50px;
       height: 50px;
@@ -902,10 +960,15 @@
           <div class="field"><label for="prodPreco">Preço de venda (R$)</label><input type="number" id="prodPreco" step="0.01" placeholder="0,00" /></div>
         </div>
 
+        <div class="field">
+          <label for="prodEstoque">Estoque disponível (peças prontas)</label>
+          <input type="number" id="prodEstoque" min="0" step="1" value="0" placeholder="0" />
+        </div>
+
         <button type="button" class="btn btn-primary" id="btnSalvarProd" style="width:100%;" onclick="salvarProduto()">Salvar Produto</button>
       </div>
 
-      <!-- NOVA SEÇÃO: CATEGORIAS -->
+      <!-- SEÇÃO: CATEGORIAS -->
       <div class="card">
         <div class="section-title">
           <span>Categorias</span>
@@ -972,6 +1035,12 @@
 
     <!-- ================= ABA 4: PEDIDOS ================= -->
     <section id="tab-pedidos" class="tab-panel">
+      <input type="hidden" id="pedEditId" />
+      <div class="edit-banner" id="pedEditBanner">
+        <span id="pedEditLabel">Editando pedido</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="limparPedidoAtual()">Cancelar edição</button>
+      </div>
+
       <div class="card">
         <div class="section-title">
           <span>Dados do Cliente</span>
@@ -1072,13 +1141,17 @@
         </div>
 
         <label class="check-row">
+          <input type="checkbox" id="chkBaixaEstoque" checked />
+          Dar baixa automática no estoque ao salvar pedido
+        </label>
+        <label class="check-row">
           <input type="checkbox" id="chkFotosPdf" checked />
           Incluir fotos dos produtos no PDF do pedido
         </label>
       </div>
 
       <div class="actions-3">
-        <button type="button" class="btn btn-green" onclick="salvarPedido()">Salvar Pedido</button>
+        <button type="button" class="btn btn-green" id="btnSalvarPedido" onclick="salvarPedido()">Salvar Pedido</button>
         <button type="button" class="btn btn-primary" onclick="copiarPedidoWhatsApp(this)">Copiar WhatsApp</button>
         <button type="button" class="btn btn-secondary" onclick="imprimirPedido()">Imprimir / PDF</button>
       </div>
@@ -1110,6 +1183,25 @@
         <p style="font-size:0.9rem; margin-bottom:14px;">Conectado como: <strong id="userEmailLabel" style="color:var(--gold);"></strong></p>
         <button type="button" class="btn btn-danger" style="width:100%; padding:10px;" onclick="fazerLogout()">Sair da conta</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL HISTÓRICO DE VENDAS / ESTOQUE DO PRODUTO (INTERNO) -->
+  <div class="modal-backdrop no-print" id="salesModal" onclick="fecharModalVendas()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="section-title">
+        <span id="salesModalTitle">Vendas do Produto</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="fecharModalVendas()">✕</button>
+      </div>
+      <div class="sales-stats">
+        <div class="stat-box"><span>Em estoque</span><strong id="smEstoque">0</strong></div>
+        <div class="stat-box"><span>Vendidas</span><strong id="smVendidas">0</strong></div>
+        <div class="stat-box"><span>Faturado</span><strong id="smFaturado">R$ 0</strong></div>
+      </div>
+      <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--muted); margin-bottom:8px;">
+        Quem comprou este item
+      </div>
+      <div id="smListaCompradores"></div>
     </div>
   </div>
 
@@ -1172,10 +1264,7 @@
     let itensPedidoAtual = [];
     let categoriaFiltro = 'todas';
 
-    // Lista temporária de fotos no formulário do produto
     let fotosFormAtual = [];
-
-    // Estado da Ficha / Vitrine do Produto
     let fichaProdutoAtual = null;
     let fichaFotos = [];
     let fichaIndex = 0;
@@ -1183,12 +1272,116 @@
 
     function brl(v) { return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function norm(s) { return String(s || '').trim().toLowerCase(); }
 
     function getImagensProduto(p) {
       if (!p) return [];
       if (Array.isArray(p.imagens) && p.imagens.length) return p.imagens.filter(Boolean);
       if (p.imagem) return [p.imagem];
       return [];
+    }
+
+    // Calcula total vendido e lista de compradores de um produto com base nos pedidos salvos
+    function obterVendasDoProduto(prod) {
+      let totalQtd = 0;
+      let totalValor = 0;
+      const compradores = [];
+      const prodNomeNorm = norm(prod.nome);
+
+      pedidos.forEach(ped => {
+        (ped.itens || []).forEach(it => {
+          const matchId = it.produto_id && it.produto_id === prod.id;
+          const matchNome = !it.produto_id && norm(it.nome) === prodNomeNorm;
+          if (matchId || matchNome) {
+            const q = Number(it.qtd) || 0;
+            const v = Number(it.total) || (q * (Number(it.valor) || 0));
+            totalQtd += q;
+            totalValor += v;
+            compradores.push({
+              cliente: ped.cliente_nome || 'Cliente',
+              qtd: q,
+              total: v,
+              data: ped.created_at ? new Date(ped.created_at).toLocaleDateString('pt-BR') : ''
+            });
+          }
+        });
+      });
+
+      return { totalQtd, totalValor, compradores };
+    }
+
+    function abrirModalVendas(prodId) {
+      const p = produtos.find(x => x.id === prodId);
+      if (!p) return;
+      const info = obterVendasDoProduto(p);
+
+      document.getElementById('salesModalTitle').textContent = p.nome;
+      document.getElementById('smEstoque').textContent = `${p.estoque || 0} un.`;
+      document.getElementById('smVendidas').textContent = `${info.totalQtd} un.`;
+      document.getElementById('smFaturado').textContent = brl(info.totalValor);
+
+      const listEl = document.getElementById('smListaCompradores');
+      if (!info.compradores.length) {
+        listEl.innerHTML = '<p style="color:var(--muted); font-size:0.84rem;">Nenhuma venda registrada ainda para este produto.</p>';
+      } else {
+        listEl.innerHTML = info.compradores.map(c => `
+          <div class="buyer-row">
+            <div>
+              <strong>${esc(c.cliente)}</strong>
+              <div style="font-size:0.74rem; color:var(--muted);">${c.data}</div>
+            </div>
+            <div style="text-align:right;">
+              <strong style="color:var(--gold);">${c.qtd} un.</strong>
+              <div style="font-size:0.74rem; color:#4ade80;">${brl(c.total)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('salesModal').classList.add('open');
+    }
+    function fecharModalVendas() { document.getElementById('salesModal').classList.remove('open'); }
+
+    async function alterarEstoqueRapido(prodId, delta) {
+      const p = produtos.find(x => x.id === prodId);
+      if (!p) return;
+      const novoEstoque = Math.max(0, (parseInt(p.estoque) || 0) + delta);
+      p.estoque = novoEstoque;
+
+      if (sb && currentUser) {
+        const { error } = await sb.from('produtos').update({ estoque: novoEstoque }).eq('id', prodId);
+        if (error) { alert('Erro ao atualizar estoque: ' + error.message); return; }
+      }
+      localStorage.setItem('md3d_produtos', JSON.stringify(produtos));
+      renderizarCatalogo();
+    }
+
+    async function aplicarBaixaEstoque(itensNovos, itensAntigos = []) {
+      const diffPorProd = {};
+
+      itensNovos.forEach(it => {
+        const prod = produtos.find(p => (it.produto_id && p.id === it.produto_id) || norm(p.nome) === norm(it.nome));
+        if (prod) diffPorProd[prod.id] = (diffPorProd[prod.id] || 0) - (Number(it.qtd) || 0);
+      });
+
+      itensAntigos.forEach(it => {
+        const prod = produtos.find(p => (it.produto_id && p.id === it.produto_id) || norm(p.nome) === norm(it.nome));
+        if (prod) diffPorProd[prod.id] = (diffPorProd[prod.id] || 0) + (Number(it.qtd) || 0);
+      });
+
+      const updates = [];
+      Object.entries(diffPorProd).forEach(([prodId, delta]) => {
+        if (!delta) return;
+        const p = produtos.find(x => x.id === prodId);
+        if (!p) return;
+        const novoEst = Math.max(0, (parseInt(p.estoque) || 0) + delta);
+        p.estoque = novoEst;
+        if (sb && currentUser) {
+          updates.push(sb.from('produtos').update({ estoque: novoEst }).eq('id', prodId));
+        }
+      });
+
+      if (updates.length) await Promise.all(updates);
+      localStorage.setItem('md3d_produtos', JSON.stringify(produtos));
     }
 
     function renderFallbackLogo() {
@@ -1261,14 +1454,12 @@
     }
 
     function renderizarCategorias() {
-      // Atualiza o select no formulário de Cadastrar Produto
       const sel = document.getElementById('prodCategoria');
       const valorAtual = sel.value;
       sel.innerHTML = '<option value="">Sem categoria</option>' +
         categorias.map(c => `<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join('');
       sel.value = valorAtual;
 
-      // Monta os botões de filtro
       const container = document.getElementById('listaCategoriasFiltro');
       const semCatCount = produtos.filter(p => !p.categoria || !p.categoria.trim()).length;
 
@@ -1364,14 +1555,8 @@
       atualizarFichaUI();
     }
 
-    function irParaFotoFicha(idx) {
-      fichaIndex = idx;
-      atualizarFichaUI();
-    }
-
-    function fecharFichaProduto() {
-      document.getElementById('productModal').classList.remove('open');
-    }
+    function irParaFotoFicha(idx) { fichaIndex = idx; atualizarFichaUI(); }
+    function fecharFichaProduto() { document.getElementById('productModal').classList.remove('open'); }
 
     function adicionarProdutoFichaAoPedido(btn) {
       if (!fichaProdutoAtual) return;
@@ -1379,6 +1564,7 @@
       const capa = getImagensProduto(p)[0] || null;
       const valor = Number(p.preco_venda) || 0;
       itensPedidoAtual.push({
+        produto_id: p.id,
         nome: p.nome,
         qtd: 1,
         valor,
@@ -1395,9 +1581,7 @@
       if (!fichaProdutoAtual) return;
       const p = fichaProdutoAtual;
       let txt = `*${p.nome}*\nValor: ${brl(p.preco_venda)}`;
-      if (p.descricao && p.descricao.trim()) {
-        txt += `\n\n${p.descricao.trim()}`;
-      }
+      if (p.descricao && p.descricao.trim()) txt += `\n\n${p.descricao.trim()}`;
       txt += `\n\n_MD3D.LAB — Impressão 3D_`;
       navigator.clipboard.writeText(txt).then(() => {
         const orig = btn.textContent;
@@ -1460,10 +1644,7 @@
       renderizarFotosForm();
     }
 
-    function removerFotoForm(idx) {
-      fotosFormAtual.splice(idx, 1);
-      renderizarFotosForm();
-    }
+    function removerFotoForm(idx) { fotosFormAtual.splice(idx, 1); renderizarFotosForm(); }
 
     function definirCapaFoto(idx) {
       if (idx <= 0 || idx >= fotosFormAtual.length) return;
@@ -1547,7 +1728,7 @@
         sb.from('produtos').select('*').order('nome', { ascending: true }),
         sb.from('categorias').select('*').order('nome', { ascending: true }),
         sb.from('clientes').select('*').order('nome', { ascending: true }),
-        sb.from('pedidos').select('*').order('created_at', { ascending: false }).limit(50)
+        sb.from('pedidos').select('*').order('created_at', { ascending: false }).limit(100)
       ]);
       if (resP.data) { produtos = resP.data; localStorage.setItem('md3d_produtos', JSON.stringify(produtos)); }
       if (resCat.data) { categorias = resCat.data; localStorage.setItem('md3d_categorias', JSON.stringify(categorias)); }
@@ -1737,6 +1918,7 @@
           tempo_horas: parseFloat(document.getElementById('prodHoras').value) || 0,
           custo: parseFloat(document.getElementById('prodCusto').value) || 0,
           preco_venda: parseFloat(document.getElementById('prodPreco').value) || 0,
+          estoque: Math.max(0, parseInt(document.getElementById('prodEstoque').value) || 0),
           imagem: urlsFinais[0] || null,
           imagens: urlsFinais
         };
@@ -1778,6 +1960,7 @@
       document.getElementById('prodHoras').value = p.tempo_horas;
       document.getElementById('prodCusto').value = p.custo;
       document.getElementById('prodPreco').value = p.preco_venda;
+      document.getElementById('prodEstoque').value = p.estoque || 0;
 
       fotosFormAtual = getImagensProduto(p).slice(0, MAX_FOTOS).map(url => ({ url, previewUrl: url }));
       renderizarFotosForm();
@@ -1789,6 +1972,7 @@
 
     function limparFormProduto() {
       ['prodId', 'prodNome', 'prodCategoria', 'prodDesc', 'prodFilamento', 'prodHoras', 'prodCusto', 'prodPreco', 'prodImgInput'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('prodEstoque').value = 0;
       fotosFormAtual = [];
       renderizarFotosForm();
       document.getElementById('catFormTitle').textContent = 'Cadastrar Produto';
@@ -1828,6 +2012,8 @@
       } else {
         listEl.innerHTML = filtrados.map(p => {
           const lucro = (p.preco_venda || 0) - (p.custo || 0);
+          const estoque = parseInt(p.estoque) || 0;
+          const vendas = obterVendasDoProduto(p);
           const imgs = getImagensProduto(p);
           const thumbHtml = imgs.length
             ? `<div class="thumb-wrap" onclick="abrirFichaProduto('${p.id}')">
@@ -1837,6 +2023,7 @@
             : `<div class="prod-thumb-empty" onclick="abrirFichaProduto('${p.id}')">📷</div>`;
           const catTagHtml = p.categoria ? `<span class="cat-tag">${esc(p.categoria)}</span>` : '';
           const descHtml = p.descricao ? `<div class="item-desc">${esc(p.descricao)}</div>` : '';
+
           return `
             <div class="item-row">
               <div class="item-left">
@@ -1848,6 +2035,16 @@
                     ${p.filamento_g}g • ${p.tempo_horas}h • Custo: ${brl(p.custo)} • <span style="color:#4ade80">Lucro: ${brl(lucro)}</span>
                   </div>
                   ${descHtml}
+                  <div class="stock-bar">
+                    <span class="stock-pill ${estoque > 0 ? 'ok' : 'zero'}">
+                      Estoque: ${estoque}
+                      <button type="button" class="qty-btn" title="Remover 1" onclick="alterarEstoqueRapido('${p.id}', -1)">−</button>
+                      <button type="button" class="qty-btn" title="Adicionar 1" onclick="alterarEstoqueRapido('${p.id}', 1)">+</button>
+                    </span>
+                    <button type="button" class="stock-pill sold" onclick="abrirModalVendas('${p.id}')">
+                      Vendidos: ${vendas.totalQtd}
+                    </button>
+                  </div>
                 </div>
               </div>
               <div class="item-actions">
@@ -1860,7 +2057,7 @@
 
       const sel = document.getElementById('selProduto');
       sel.innerHTML = '<option value="">-- Escolha um produto cadastrado --</option>' +
-        produtos.map(p => `<option value="${p.id}">${esc(p.nome)} (${brl(p.preco_venda)})</option>`).join('');
+        produtos.map(p => `<option value="${p.id}">${esc(p.nome)} (${brl(p.preco_venda)}) • Est: ${p.estoque || 0}</option>`).join('');
     }
 
     // ====== CLIENTES ======
@@ -2018,6 +2215,7 @@
       const valor = parseFloat(document.getElementById('itemValor').value) || 0;
       if (!nome) { alert('Informe o nome do item.'); return; }
       itensPedidoAtual.push({
+        produto_id: prod ? prod.id : null,
         nome,
         qtd,
         valor,
@@ -2104,19 +2302,65 @@
       };
     }
 
+    function editarPedido(id) {
+      const p = pedidos.find(x => x.id === id);
+      if (!p) return;
+
+      document.getElementById('pedEditId').value = p.id;
+      document.getElementById('selCliente').value = '';
+      document.getElementById('cliNome').value = p.cliente_nome || '';
+      document.getElementById('cliTel').value = p.cliente_telefone || '';
+      document.getElementById('cliEnd').value = p.cliente_endereco || '';
+      document.getElementById('cliPag').value = p.forma_pagamento || 'Pix';
+      document.getElementById('cliEntrega').value = p.previsao_entrega || '';
+      document.getElementById('cliObs').value = p.observacoes || '';
+      document.getElementById('descTipo').value = p.desconto_tipo || 'pct';
+      document.getElementById('descValor').value = p.desconto_valor || 0;
+      document.getElementById('freteValor').value = p.frete || 0;
+
+      itensPedidoAtual = JSON.parse(JSON.stringify(p.itens || []));
+      atualizarResumoPedido();
+
+      document.getElementById('pedEditLabel').textContent = `Editando pedido de ${p.cliente_nome || 'Cliente'}`;
+      document.getElementById('pedEditBanner').classList.add('show');
+      document.getElementById('btnSalvarPedido').textContent = 'Atualizar Pedido';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     async function salvarPedido() {
       if (!itensPedidoAtual.length) { alert('Adicione pelo menos 1 item ao pedido.'); return; }
+      const editId = document.getElementById('pedEditId').value;
       const ped = montarObjetoPedido();
+      const darBaixa = document.getElementById('chkBaixaEstoque').checked;
+      const pedidoAntigo = editId ? pedidos.find(x => x.id === editId) : null;
+
       if (sb && currentUser) {
-        const { error } = await sb.from('pedidos').insert(ped);
-        if (error) { alert('Erro ao salvar: ' + error.message); return; }
+        const res = editId
+          ? await sb.from('pedidos').update(ped).eq('id', editId)
+          : await sb.from('pedidos').insert(ped);
+        if (res.error) { alert('Erro ao salvar: ' + res.error.message); return; }
+
+        if (darBaixa) {
+          await aplicarBaixaEstoque(ped.itens, pedidoAntigo ? pedidoAntigo.itens : []);
+        }
         await carregarDaNuvem();
       } else {
-        pedidos.unshift({ id: 'ped_' + Date.now(), numero: pedidos.length + 1, created_at: new Date().toISOString(), ...ped });
+        if (editId) {
+          pedidos = pedidos.map(x => x.id === editId ? { ...x, ...ped } : x);
+        } else {
+          pedidos.unshift({ id: 'ped_' + Date.now(), numero: pedidos.length + 1, created_at: new Date().toISOString(), ...ped });
+        }
+        if (darBaixa) {
+          await aplicarBaixaEstoque(ped.itens, pedidoAntigo ? pedidoAntigo.itens : []);
+        }
         localStorage.setItem('md3d_pedidos', JSON.stringify(pedidos));
+        renderizarCatalogo();
         renderizarHistoricoPedidos();
       }
-      alert('Pedido salvo com sucesso!');
+
+      const msg = editId ? 'Pedido atualizado com sucesso!' : 'Pedido salvo com sucesso!';
+      limparPedidoAtual();
+      alert(msg);
     }
 
     function copiarPedidoWhatsApp(btn) {
@@ -2227,6 +2471,9 @@
     }
 
     function limparPedidoAtual() {
+      document.getElementById('pedEditId').value = '';
+      document.getElementById('pedEditBanner').classList.remove('show');
+      document.getElementById('btnSalvarPedido').textContent = 'Salvar Pedido';
       document.getElementById('selCliente').value = '';
       ['cliNome', 'cliTel', 'cliEnd', 'cliEntrega', 'cliObs'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('descValor').value = 0;
@@ -2237,12 +2484,14 @@
 
     async function excluirPedido(id) {
       if (!confirm('Excluir este pedido do histórico?')) return;
+      if (document.getElementById('pedEditId').value === id) limparPedidoAtual();
       if (sb && currentUser) {
         await sb.from('pedidos').delete().eq('id', id);
         await carregarDaNuvem();
       } else {
         pedidos = pedidos.filter(p => p.id !== id);
         localStorage.setItem('md3d_pedidos', JSON.stringify(pedidos));
+        renderizarCatalogo();
         renderizarHistoricoPedidos();
       }
     }
@@ -2263,6 +2512,7 @@
               <div class="item-meta">${dt} • ${(p.itens || []).length} item(ns) • ${esc(p.forma_pagamento || '')}</div>
             </div>
             <div class="item-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="editarPedido('${p.id}')">Editar</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="imprimirPedidoPorId('${p.id}')">PDF</button>
               <button type="button" class="btn btn-danger" onclick="excluirPedido('${p.id}')">✕</button>
             </div>
