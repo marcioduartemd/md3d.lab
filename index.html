@@ -2463,10 +2463,18 @@
         <div class="p-footer">Obrigado pela preferência! • MD3D.LAB</div>
       `;
 
+
+      const tituloOriginal = document.title;
+      const nomeLimpo = (p.cliente_nome || 'Cliente').replace(/[\\/:*?"<>|]/g, '').trim();
+      document.title = `MD3D.LAB - ${nomeLimpo}`;
+
       document.body.classList.add('printing-order');
       setTimeout(() => {
         window.print();
-        setTimeout(() => document.body.classList.remove('printing-order'), 500);
+        setTimeout(() => {
+          document.body.classList.remove('printing-order');
+          document.title = tituloOriginal;
+        }, 1000);
       }, 250);
     }
 
