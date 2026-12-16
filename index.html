@@ -1407,7 +1407,15 @@
             </div>
           </div>
 
-          <button type="button" class="btn btn-primary" style="width:100%;" onclick="salvarDespesa()">Salvar Gasto</button>
+          <div class="field">
+            <label>Fotos do produto / nota (<span id="despFotosCountLabel">0</span> / 5) — opcional</label>
+            <div class="multi-img-box">
+              <div class="multi-img-grid" id="despFotosPreviewGrid"></div>
+              <input type="file" id="despImgInput" accept="image/*" multiple style="padding:6px; font-size:0.8rem;" onchange="adicionarFotosDesp(this)" />
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btnSalvarDesp" style="width:100%;" onclick="salvarDespesa()">Salvar Gasto</button>
         </div>
 
         <div class="card">
@@ -1598,6 +1606,7 @@
     let filtroFilTipo = 'todos';
 
     let fotosFormAtual = [];
+    let despFotosFormAtual = [];
     let fichaProdutoAtual = null;
     let fichaFotos = [];
     let fichaIndex = 0;
@@ -1860,6 +1869,7 @@
       }
 
       atualizarFichaUI();
+      document.getElementById('pmBtnAddOrder').parentElement.style.display = 'grid';
       document.getElementById('productModal').classList.add('open');
     }
 
@@ -2986,37 +2996,140 @@
       return d >= ini && d <= fim;
     }
 
+    function renderizarFotosDesp() {
+      const label = document.getElementById('despFotosCountLabel');
+      const grid = document.getElementById('despFotosPreviewGrid');
+      const input = document.getElementById('despImgInput');
+      if (!label || !grid) return;
+
+      label.textContent = despFotosFormAtual.length;
+      let html = '';
+      despFotosFormAtual.forEach((f, idx) => {
+        html += `
+          <div class="img-slot">
+            <img src="${esc(f.previewUrl)}" alt="Foto ${idx + 1}" />
+            <button type="button" class="img-slot-del" title="Remover foto" onclick="removerFotoDesp(${idx})">✕</button>
+          </div>`;
+      });
+      for (let i = despFotosFormAtual.length; i < MAX_FOTOS; i++) {
+        html += `<div class="img-slot-empty">${i + 1}</div>`;
+      }
+      grid.innerHTML = html;
+      if (input) input.disabled = despFotosFormAtual.length >= MAX_FOTOS;
+    }
+
+    function adicionarFotosDesp(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const vagas = MAX_FOTOS - despFotosFormAtual.length;
+      if (files.length > vagas) {
+        alert(`Máximo de ${MAX_FOTOS} fotos por gasto. Adicionando apenas ${vagas} foto(s).`);
+      }
+      files.slice(0, vagas).forEach(file => {
+        despFotosFormAtual.push({ file, previewUrl: URL.createObjectURL(file) });
+      });
+      input.value = '';
+      renderizarFotosDesp();
+    }
+
+    function removerFotoDesp(idx) {
+      despFotosFormAtual.splice(idx, 1);
+      renderizarFotosDesp();
+    }
+
+    function abrirGaleriaDespesa(id) {
+      const d = despesas.find(x => x.id === id);
+      const imgs = Array.isArray(d?.imagens) ? d.imagens.filter(Boolean) : [];
+      if (!imgs.length) return;
+
+      fichaProdutoAtual = null;
+      fichaFotos = imgs;
+      fichaIndex = 0;
+
+      document.getElementById('pmBrand').textContent = `MD3D.LAB • ${d.categoria || 'Gasto'}`;
+      document.getElementById('pmTitle').textContent = d.descricao || 'Compra de Material';
+      document.getElementById('pmPrice').textContent = brl(d.valor);
+
+      const descEl = document.getElementById('pmDesc');
+      const infoExtra = [isoParaBR(d.data_compra), d.observacoes].filter(Boolean).join(' • ');
+      if (infoExtra) {
+        descEl.textContent = infoExtra;
+        descEl.style.display = 'block';
+      } else {
+        descEl.style.display = 'none';
+      }
+
+      document.getElementById('pmBtnAddOrder').parentElement.style.display = 'none';
+      atualizarFichaUI();
+      document.getElementById('productModal').classList.add('open');
+    }
+
     async function salvarDespesa() {
+      const btn = document.getElementById('btnSalvarDesp');
       const id = document.getElementById('despId').value;
       const descricao = document.getElementById('despDesc').value.trim();
       const valor = parseFloat(document.getElementById('despValor').value);
       if (!descricao) { alert('Informe o que você comprou.'); return; }
       if (isNaN(valor) || valor <= 0) { alert('Informe um valor maior que zero.'); return; }
 
-      const payload = {
-        descricao,
-        categoria: document.getElementById('despCat').value,
-        valor: Number(valor.toFixed(2)),
-        data_compra: document.getElementById('despData').value || hojeISO(),
-        observacoes: document.getElementById('despObs').value.trim()
-      };
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
 
-      if (sb && currentUser) {
-        const res = id
-          ? await sb.from('despesas').update(payload).eq('id', id)
-          : await sb.from('despesas').insert(payload);
-        if (res.error) { alert('Erro ao salvar gasto: ' + res.error.message); return; }
-        await carregarDaNuvem();
-      } else {
-        if (id) {
-          despesas = despesas.map(d => d.id === id ? { ...d, ...payload } : d);
-        } else {
-          despesas.unshift({ id: 'desp_' + Date.now(), ...payload });
+      try {
+        const urlsFinais = [];
+        for (let i = 0; i < despFotosFormAtual.length; i++) {
+          const item = despFotosFormAtual[i];
+          if (item.file) {
+            if (sb && currentUser) {
+              const { blob } = await processarImagem(item.file, 1080, 0.85);
+              const path = `${currentUser.id}/desp_${Date.now()}_${i}.jpg`;
+              const { error: upErr } = await sb.storage.from('produtos').upload(path, blob, {
+                contentType: 'image/jpeg',
+                upsert: true
+              });
+              if (upErr) throw upErr;
+              const { data: pub } = sb.storage.from('produtos').getPublicUrl(path);
+              urlsFinais.push(pub.publicUrl);
+            } else {
+              const localImg = await processarImagem(item.file, 600, 0.72);
+              urlsFinais.push(localImg.dataUrl);
+            }
+          } else if (item.url) {
+            urlsFinais.push(item.url);
+          }
         }
-        localStorage.setItem('md3d_despesas', JSON.stringify(despesas));
-        renderizarFinanceiro();
+
+        const payload = {
+          descricao,
+          categoria: document.getElementById('despCat').value,
+          valor: Number(valor.toFixed(2)),
+          data_compra: document.getElementById('despData').value || hojeISO(),
+          observacoes: document.getElementById('despObs').value.trim(),
+          imagens: urlsFinais
+        };
+
+        if (sb && currentUser) {
+          const res = id
+            ? await sb.from('despesas').update(payload).eq('id', id)
+            : await sb.from('despesas').insert(payload);
+          if (res.error) throw res.error;
+          await carregarDaNuvem();
+        } else {
+          if (id) {
+            despesas = despesas.map(d => d.id === id ? { ...d, ...payload } : d);
+          } else {
+            despesas.unshift({ id: 'desp_' + Date.now(), ...payload });
+          }
+          localStorage.setItem('md3d_despesas', JSON.stringify(despesas));
+          renderizarFinanceiro();
+        }
+        limparFormDespesa();
+      } catch (err) {
+        alert('Erro ao salvar gasto: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar Gasto';
       }
-      limparFormDespesa();
     }
 
     function editarDespesa(id) {
@@ -3028,14 +3141,19 @@
       document.getElementById('despValor').value = d.valor || 0;
       document.getElementById('despData').value = (d.data_compra || hojeISO()).slice(0, 10);
       document.getElementById('despObs').value = d.observacoes || '';
+      document.getElementById('despImgInput').value = '';
+      despFotosFormAtual = (Array.isArray(d.imagens) ? d.imagens : []).slice(0, MAX_FOTOS).map(url => ({ url, previewUrl: url }));
+      renderizarFotosDesp();
       document.getElementById('despFormTitle').textContent = 'Editando Gasto';
       document.getElementById('btnCancelDesp').style.display = 'inline-block';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function limparFormDespesa() {
-      ['despId', 'despDesc', 'despValor', 'despObs'].forEach(id => document.getElementById(id).value = '');
+      ['despId', 'despDesc', 'despValor', 'despObs', 'despImgInput'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('despData').value = hojeISO();
+      despFotosFormAtual = [];
+      renderizarFotosDesp();
       document.getElementById('despFormTitle').textContent = 'Lançar Gasto / Compra de Material';
       document.getElementById('btnCancelDesp').style.display = 'none';
     }
@@ -3110,7 +3228,6 @@
       document.getElementById('finLucroVendas').textContent = brl(lucroVendas);
       document.getElementById('finQtdPedidos').textContent = `${pedPeriodo.length} pedido(s) no período`;
 
-      // Gráfico de barras por categoria de gasto
       const catEl = document.getElementById('finCatBreakdown');
       const entries = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
       if (!entries.length) {
@@ -3130,26 +3247,37 @@
           }).join('');
       }
 
-      // Lista de despesas
       document.getElementById('despCount').textContent = despPeriodo.length;
       const listEl = document.getElementById('listaDespesas');
       if (!despPeriodo.length) {
         listEl.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Nenhum gasto lançado neste período.</p>';
       } else {
-        listEl.innerHTML = despPeriodo.map(d => `
-          <div class="item-row">
-            <div class="item-info">
-              <strong>${esc(d.descricao)} — <span style="color:#f87171;">${brl(d.valor)}</span></strong>
-              <span class="cat-tag">${esc(d.categoria)}</span>
-              <div class="item-meta">
-                ${isoParaBR(d.data_compra)}${d.observacoes ? ' • ' + esc(d.observacoes) : ''}
+        listEl.innerHTML = despPeriodo.map(d => {
+          const imgs = Array.isArray(d.imagens) ? d.imagens.filter(Boolean) : [];
+          const thumbHtml = imgs.length
+            ? `<div class="thumb-wrap" onclick="abrirGaleriaDespesa('${d.id}')">
+                 <img class="prod-thumb" src="${esc(imgs[0])}" alt="${esc(d.descricao)}" />
+                 ${imgs.length > 1 ? `<span class="thumb-count">1/${imgs.length}</span>` : ''}
+               </div>`
+            : '';
+          return `
+            <div class="item-row">
+              <div class="item-left">
+                ${thumbHtml}
+                <div class="item-info">
+                  <strong>${esc(d.descricao)} — <span style="color:#f87171;">${brl(d.valor)}</span></strong>
+                  <span class="cat-tag">${esc(d.categoria)}</span>
+                  <div class="item-meta">
+                    ${isoParaBR(d.data_compra)}${d.observacoes ? ' • ' + esc(d.observacoes) : ''}
+                  </div>
+                </div>
               </div>
-            </div>
-            <div class="item-actions">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="editarDespesa('${d.id}')">Editar</button>
-              <button type="button" class="btn btn-danger" onclick="excluirDespesa('${d.id}')">✕</button>
-            </div>
-          </div>`).join('');
+              <div class="item-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="editarDespesa('${d.id}')">Editar</button>
+                <button type="button" class="btn btn-danger" onclick="excluirDespesa('${d.id}')">✕</button>
+              </div>
+            </div>`;
+        }).join('');
       }
     }
 
@@ -3358,6 +3486,7 @@
       carregarFixos();
       calcular();
       renderizarFotosForm();
+      renderizarFotosDesp();
       renderizarCategorias();
       renderizarCatalogo();
       renderizarClientes();
