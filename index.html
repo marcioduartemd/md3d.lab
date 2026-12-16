@@ -18,6 +18,7 @@
       --green-bg: rgba(10, 122, 34, 0.18);
       --red: #c60000;
       --red-bg: rgba(198, 0, 0, 0.18);
+      --blue: #3b82f6;
       --text: #f5f5f5;
       --muted: #a0a0a0;
       --radius: 14px;
@@ -33,7 +34,7 @@
       padding: 18px 14px 56px;
     }
 
-    .container { max-width: 660px; margin: 0 auto; }
+    .container { max-width: 680px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -78,8 +79,8 @@
 
     .main-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       background: var(--surface);
       padding: 5px;
       border-radius: 12px;
@@ -91,12 +92,15 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 10px 4px;
+      padding: 10px 2px;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tab-btn.active { background: var(--gold); color: #000; }
@@ -168,6 +172,12 @@
       font-family: inherit;
       transition: border-color 0.2s;
       resize: vertical;
+    }
+
+    .field input[type="color"] {
+      padding: 4px;
+      height: 42px;
+      cursor: pointer;
     }
 
     .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
@@ -246,6 +256,20 @@
       margin-right: 4px;
     }
 
+    /* Badges de status de pagamento */
+    .pay-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .pay-pago { background: var(--green-bg); color: #4ade80; border: 1px solid var(--green); }
+    .pay-sinal { background: rgba(255, 196, 0, 0.15); color: var(--gold); border: 1px solid rgba(255, 196, 0, 0.5); }
+    .pay-pendente { background: var(--red-bg); color: #f87171; border: 1px solid var(--red); }
+
     /* Estoque e Vendas na lista */
     .stock-bar {
       display: flex;
@@ -301,6 +325,115 @@
       gap: 10px;
     }
     .edit-banner.show { display: flex; }
+
+    /* Financeiro KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .kpi-card.gold { border-color: var(--gold); }
+    .kpi-card.green { border-color: var(--green); }
+    .kpi-card.red { border-color: var(--red); }
+    .kpi-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 1.35rem; font-weight: 800; margin-top: 3px; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
+
+    .cat-bar-row { margin-bottom: 10px; }
+    .cat-bar-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
+    .cat-bar-track { height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+    .cat-bar-fill { height: 100%; border-radius: 99px; background: var(--gold); }
+
+    /* Cards de Filamentos (estilo Notion) */
+    .fil-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 460px) {
+      .fil-grid { grid-template-columns: 1fr; }
+    }
+    .fil-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .fil-card.low { border-color: rgba(198, 0, 0, 0.7); }
+    .fil-cover {
+      height: 115px;
+      background: #0d0d0d;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .fil-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .fil-swatch {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.25);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    }
+    .fil-type-badge {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      background: rgba(0,0,0,0.8);
+      color: var(--gold);
+      border: 1px solid rgba(255, 196, 0, 0.4);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .fil-alert-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      background: rgba(198, 0, 0, 0.9);
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .fil-body { padding: 11px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .fil-name { font-size: 0.92rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .fil-brand { font-size: 0.76rem; color: var(--muted); }
+    .fil-counts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .fil-count-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      background: #141414;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 7px;
+    }
+    .fil-actions {
+      display: flex;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
 
     .result-card {
       background: linear-gradient(145deg, #161616, #0d0d0d);
@@ -589,7 +722,6 @@
       overflow-y: auto;
     }
 
-    /* Resumo de vendas no modal */
     .sales-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -630,19 +762,8 @@
       padding: 18px;
       position: relative;
     }
-    .pm-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .pm-brand {
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--gold);
-      text-transform: uppercase;
-    }
+    .pm-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .pm-brand { font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; color: var(--gold); text-transform: uppercase; }
     .pm-stage {
       position: relative;
       width: 100%;
@@ -656,13 +777,7 @@
       min-height: 240px;
       max-height: 52vh;
     }
-    .pm-stage img {
-      width: 100%;
-      max-height: 52vh;
-      object-fit: contain;
-      display: block;
-      user-select: none;
-    }
+    .pm-stage img { width: 100%; max-height: 52vh; object-fit: contain; display: block; user-select: none; }
     .pm-no-img { padding: 46px 20px; color: var(--muted); font-size: 0.9rem; text-align: center; }
     .lb-nav {
       position: absolute;
@@ -767,7 +882,6 @@
         font-size: 1.2rem;
         font-weight: 800;
       }
-
       .p-pix {
         margin-top: 18px;
         border: 1px solid #ccc;
@@ -790,9 +904,8 @@
         background: #fff;
         padding: 4px;
       }
-          
       .p-footer {
-        margin-top: 28px;
+        margin-top: 24px;
         border-top: 1px dashed #bbb;
         padding-top: 10px;
         font-size: 0.8rem;
@@ -811,7 +924,7 @@
         </div>
         <div>
           <h1>MD3D.LAB</h1>
-          <p>Calculadora, Catálogo &amp; Pedidos</p>
+          <p>Calculadora, Catálogo, Pedidos &amp; Gestão</p>
         </div>
       </div>
       <button type="button" class="sync-btn no-print" id="syncBtn" onclick="abrirModalLogin()">
@@ -824,6 +937,7 @@
       <button type="button" class="tab-btn" onclick="openTab('catalogo', this)">Catálogo</button>
       <button type="button" class="tab-btn" onclick="openTab('clientes', this)">Clientes</button>
       <button type="button" class="tab-btn" onclick="openTab('pedidos', this)">Pedidos</button>
+      <button type="button" class="tab-btn" onclick="openTab('gestao', this)">Gestão</button>
     </nav>
 
     <!-- ================= ABA 1: CALCULADORA ================= -->
@@ -1097,19 +1211,27 @@
             </select>
           </div>
         </div>
-        <div class="field">
-          <label for="cliEnd">Endereço de entrega (ou Retirada)</label>
-          <input type="text" id="cliEnd" placeholder="Rua, número, bairro / Retirada no local" />
-        </div>
         <div class="grid-2">
+          <div class="field">
+            <label for="cliStatusPag">Status do pagamento</label>
+            <select id="cliStatusPag">
+              <option value="Pago">Pago (100%)</option>
+              <option value="Sinal 50%">Sinal (50%)</option>
+              <option value="Pendente">Pendente (A receber)</option>
+            </select>
+          </div>
           <div class="field">
             <label for="cliEntrega">Previsão de entrega</label>
             <input type="text" id="cliEntrega" placeholder="Ex.: 10/12 ou 3 dias úteis" />
           </div>
-          <div class="field">
-            <label for="cliObs">Observações (cor, detalhe)</label>
-            <input type="text" id="cliObs" placeholder="Ex.: Laço vermelho com brilho" />
-          </div>
+        </div>
+        <div class="field">
+          <label for="cliEnd">Endereço de entrega (ou Retirada)</label>
+          <input type="text" id="cliEnd" placeholder="Rua, número, bairro / Retirada no local" />
+        </div>
+        <div class="field">
+          <label for="cliObs">Observações (cor, detalhe)</label>
+          <input type="text" id="cliObs" placeholder="Ex.: Laço vermelho com brilho" />
         </div>
       </div>
 
@@ -1187,6 +1309,187 @@
           <button type="button" class="btn btn-secondary btn-sm" onclick="limparPedidoAtual()">Novo Pedido</button>
         </div>
         <div id="listaPedidos"></div>
+      </div>
+    </section>
+
+    <!-- ================= ABA 5: GESTÃO (FINANCEIRO & FILAMENTOS) ================= -->
+    <section id="tab-gestao" class="tab-panel">
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="btnSubFin" onclick="setGestaoSub('financeiro')">💰 Financeiro &amp; Gastos</button>
+        <button type="button" class="mode-btn" id="btnSubFil" onclick="setGestaoSub('filamentos')">🧵 Filamentos</button>
+      </div>
+
+      <!-- SUB-ABA: FINANCEIRO -->
+      <div id="sub-financeiro">
+        <div class="card">
+          <div class="section-title">
+            <span>Resumo do Período</span>
+          </div>
+          <div class="pill-group" id="finPeriodGroup" style="margin-bottom:12px;">
+            <button type="button" class="pill active" onclick="setPeriodoFin('mes_atual', this)">Este mês</button>
+            <button type="button" class="pill" onclick="setPeriodoFin('mes_anterior', this)">Mês passado</button>
+            <button type="button" class="pill" onclick="setPeriodoFin('30d', this)">Últimos 30d</button>
+            <button type="button" class="pill" onclick="setPeriodoFin('ano', this)">Este ano</button>
+            <button type="button" class="pill" onclick="setPeriodoFin('tudo', this)">Tudo</button>
+            <button type="button" class="pill" onclick="setPeriodoFin('custom', this)">Personalizado</button>
+          </div>
+
+          <div class="grid-2" id="finCustomDates" style="display:none; margin-bottom:12px;">
+            <div class="field" style="margin-bottom:0;"><label for="finDataIni">De</label><input type="date" id="finDataIni" onchange="renderizarFinanceiro()" /></div>
+            <div class="field" style="margin-bottom:0;"><label for="finDataFim">Até</label><input type="date" id="finDataFim" onchange="renderizarFinanceiro()" /></div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card green">
+              <div class="kpi-label">Entradas (Vendas)</div>
+              <div class="kpi-value" style="color:#4ade80;" id="finRecebido">R$ 0,00</div>
+              <div class="kpi-sub" id="finAReceber">A receber: R$ 0,00</div>
+            </div>
+            <div class="kpi-card red">
+              <div class="kpi-label">Saídas (Gastos)</div>
+              <div class="kpi-value" style="color:#f87171;" id="finGastos">R$ 0,00</div>
+              <div class="kpi-sub" id="finGastosSub">Insumos vs. Invest.</div>
+            </div>
+            <div class="kpi-card gold">
+              <div class="kpi-label">Saldo de Caixa</div>
+              <div class="kpi-value" style="color:var(--gold);" id="finSaldo">R$ 0,00</div>
+              <div class="kpi-sub">Entradas − Saídas</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Lucro das Vendas</div>
+              <div class="kpi-value" style="color:#60a5fa;" id="finLucroVendas">R$ 0,00</div>
+              <div class="kpi-sub" id="finQtdPedidos">0 pedido(s) no período</div>
+            </div>
+          </div>
+
+          <div id="finCatBreakdown"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span id="despFormTitle">Lançar Gasto / Compra de Material</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCancelDesp" style="display:none;" onclick="limparFormDespesa()">Cancelar edição</button>
+          </div>
+          <input type="hidden" id="despId" />
+
+          <div class="field">
+            <label for="despDesc">O que você comprou?</label>
+            <input type="text" id="despDesc" placeholder="Ex.: 2 rolos PLA 3D LAB, tintas Acrilex, sacolas kraft..." />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="despCat">Categoria</label>
+              <select id="despCat">
+                <option value="Filamentos">Filamentos</option>
+                <option value="Acabamento / Pintura">Acabamento / Pintura</option>
+                <option value="Componentes / Acessórios">Componentes / Acessórios</option>
+                <option value="Embalagem e Conservação">Embalagem e Conservação</option>
+                <option value="Ferramentas / Investimento">Ferramentas / Investimento</option>
+                <option value="Manutenção / Outros">Manutenção / Outros</option>
+                <option value="Retirada">Retirada</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="despValor">Valor (R$)</label>
+              <input type="number" id="despValor" step="0.01" min="0" placeholder="0,00" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="despData">Data da compra</label>
+              <input type="date" id="despData" />
+            </div>
+            <div class="field">
+              <label for="despObs">Loja / Observação (opcional)</label>
+              <input type="text" id="despObs" placeholder="Ex.: Shopee, Mercado Livre..." />
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="salvarDespesa()">Salvar Gasto</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>Gastos do Período (<span id="despCount">0</span>)</span>
+          </div>
+          <div id="listaDespesas"></div>
+        </div>
+      </div>
+
+      <!-- SUB-ABA: FILAMENTOS (ESTILO NOTION) -->
+      <div id="sub-filamentos" style="display:none;">
+        <div class="card">
+          <div class="section-title">
+            <span id="filFormTitle">Cadastrar Filamento</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCancelFil" style="display:none;" onclick="limparFormFilamento()">Cancelar edição</button>
+          </div>
+          <input type="hidden" id="filId" />
+          <input type="hidden" id="filImgAtual" />
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="filNome">Nome / Cor do filamento</label>
+              <input type="text" id="filNome" placeholder="Ex.: PLA Premium Branco Aurora" />
+            </div>
+            <div class="field">
+              <label for="filMarca">Marca</label>
+              <input type="text" id="filMarca" placeholder="Ex.: 3D LAB, Sunlu, Voolt3D" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="filTipo">Material</label>
+              <select id="filTipo">
+                <option value="PLA">PLA</option>
+                <option value="PETG">PETG</option>
+                <option value="ABS">ABS</option>
+                <option value="TPU">TPU</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filFechados">Fechados</label>
+              <input type="number" id="filFechados" min="0" step="1" value="1" />
+            </div>
+            <div class="field">
+              <label for="filAbertos">Abertos</label>
+              <input type="number" id="filAbertos" min="0" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="filCor">Cor visual (caso sem foto)</label>
+              <input type="color" id="filCor" value="#ffc400" />
+            </div>
+            <div class="field">
+              <label for="filImgInput">Foto do rolo (opcional)</label>
+              <input type="file" id="filImgInput" accept="image/*" style="padding:7px; font-size:0.78rem;" />
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btnSalvarFil" style="width:100%;" onclick="salvarFilamento()">Salvar Filamento</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>Meus Filamentos (<span id="filTotalRolos">0 rolos</span>)</span>
+          </div>
+          <div class="pill-group" id="filTipoFilterGroup" style="margin-bottom:10px;">
+            <button type="button" class="pill active" onclick="setFiltroFilTipo('todos', this)">Todos</button>
+            <button type="button" class="pill" onclick="setFiltroFilTipo('PLA', this)">PLA</button>
+            <button type="button" class="pill" onclick="setFiltroFilTipo('PETG', this)">PETG</button>
+            <button type="button" class="pill" onclick="setFiltroFilTipo('ABS', this)">ABS</button>
+            <button type="button" class="pill" onclick="setFiltroFilTipo('TPU', this)">TPU</button>
+          </div>
+          <div class="field">
+            <input type="text" id="buscaFilamento" placeholder="Buscar por cor ou marca..." oninput="renderizarFilamentos()" />
+          </div>
+          <div class="fil-grid" id="listaFilamentos"></div>
+        </div>
       </div>
     </section>
   </div>
@@ -1286,8 +1589,13 @@
     let categorias = JSON.parse(localStorage.getItem('md3d_categorias') || '[]');
     let clientes = JSON.parse(localStorage.getItem('md3d_clientes') || '[]');
     let pedidos = JSON.parse(localStorage.getItem('md3d_pedidos') || '[]');
+    let despesas = JSON.parse(localStorage.getItem('md3d_despesas') || '[]');
+    let filamentos = JSON.parse(localStorage.getItem('md3d_filamentos') || '[]');
+
     let itensPedidoAtual = [];
     let categoriaFiltro = 'todas';
+    let periodoFin = 'mes_atual';
+    let filtroFilTipo = 'todos';
 
     let fotosFormAtual = [];
     let fichaProdutoAtual = null;
@@ -1298,6 +1606,15 @@
     function brl(v) { return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function norm(s) { return String(s || '').trim().toLowerCase(); }
+    function hojeISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function isoParaBR(iso) {
+      if (!iso) return '';
+      const p = String(iso).slice(0, 10).split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
 
     function getImagensProduto(p) {
       if (!p) return [];
@@ -1306,7 +1623,7 @@
       return [];
     }
 
-    // Calcula total vendido e lista de compradores de um produto com base nos pedidos salvos
+    // ====== VENDAS & ESTOQUE ======
     function obterVendasDoProduto(prod) {
       let totalQtd = 0;
       let totalValor = 0;
@@ -1382,12 +1699,10 @@
 
     async function aplicarBaixaEstoque(itensNovos, itensAntigos = []) {
       const diffPorProd = {};
-
       itensNovos.forEach(it => {
         const prod = produtos.find(p => (it.produto_id && p.id === it.produto_id) || norm(p.nome) === norm(it.nome));
         if (prod) diffPorProd[prod.id] = (diffPorProd[prod.id] || 0) - (Number(it.qtd) || 0);
       });
-
       itensAntigos.forEach(it => {
         const prod = produtos.find(p => (it.produto_id && p.id === it.produto_id) || norm(p.nome) === norm(it.nome));
         if (prod) diffPorProd[prod.id] = (diffPorProd[prod.id] || 0) + (Number(it.qtd) || 0);
@@ -1429,6 +1744,17 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
       if (btn) btn.classList.add('active');
+      if (tab === 'gestao') {
+        renderizarFinanceiro();
+        renderizarFilamentos();
+      }
+    }
+
+    function setGestaoSub(sub) {
+      document.getElementById('sub-financeiro').style.display = sub === 'financeiro' ? 'block' : 'none';
+      document.getElementById('sub-filamentos').style.display = sub === 'filamentos' ? 'block' : 'none';
+      document.getElementById('btnSubFin').classList.toggle('active', sub === 'financeiro');
+      document.getElementById('btnSubFil').classList.toggle('active', sub === 'filamentos');
     }
 
     // ====== CATEGORIAS ======
@@ -1458,7 +1784,6 @@
     async function excluirCategoria(id, nome, event) {
       if (event) event.stopPropagation();
       if (!confirm(`Excluir a categoria "${nome}"? Os produtos não serão apagados.`)) return;
-
       if (categoriaFiltro === nome) categoriaFiltro = 'todas';
 
       if (sb && currentUser) {
@@ -1629,7 +1954,7 @@
       if (e.key === 'Escape') fecharFichaProduto();
     });
 
-    // ====== GERENCIAMENTO DE ATÉ 5 FOTOS NO FORMULÁRIO ======
+    // ====== FOTOS NO FORMULÁRIO DE PRODUTO ======
     function renderizarFotosForm() {
       document.getElementById('fotosCountLabel').textContent = fotosFormAtual.length;
       const grid = document.getElementById('fotosPreviewGrid');
@@ -1749,20 +2074,27 @@
 
     async function carregarDaNuvem() {
       if (!sb || !currentUser) return;
-      const [resP, resCat, resC, resO] = await Promise.all([
+      const [resP, resCat, resC, resO, resDesp, resFil] = await Promise.all([
         sb.from('produtos').select('*').order('nome', { ascending: true }),
         sb.from('categorias').select('*').order('nome', { ascending: true }),
         sb.from('clientes').select('*').order('nome', { ascending: true }),
-        sb.from('pedidos').select('*').order('created_at', { ascending: false }).limit(100)
+        sb.from('pedidos').select('*').order('created_at', { ascending: false }).limit(200),
+        sb.from('despesas').select('*').order('data_compra', { ascending: false }).limit(300),
+        sb.from('filamentos').select('*').order('nome', { ascending: true })
       ]);
       if (resP.data) { produtos = resP.data; localStorage.setItem('md3d_produtos', JSON.stringify(produtos)); }
       if (resCat.data) { categorias = resCat.data; localStorage.setItem('md3d_categorias', JSON.stringify(categorias)); }
       if (resC.data) { clientes = resC.data; localStorage.setItem('md3d_clientes', JSON.stringify(clientes)); }
       if (resO.data) { pedidos = resO.data; localStorage.setItem('md3d_pedidos', JSON.stringify(pedidos)); }
+      if (resDesp.data) { despesas = resDesp.data; localStorage.setItem('md3d_despesas', JSON.stringify(despesas)); }
+      if (resFil.data) { filamentos = resFil.data; localStorage.setItem('md3d_filamentos', JSON.stringify(filamentos)); }
+
       renderizarCategorias();
       renderizarCatalogo();
       renderizarClientes();
       renderizarHistoricoPedidos();
+      renderizarFinanceiro();
+      renderizarFilamentos();
     }
 
     // ====== CALCULADORA ======
@@ -2315,6 +2647,7 @@
         cliente_telefone: document.getElementById('cliTel').value.trim(),
         cliente_endereco: document.getElementById('cliEnd').value.trim(),
         forma_pagamento: document.getElementById('cliPag').value,
+        status_pagamento: document.getElementById('cliStatusPag').value,
         previsao_entrega: document.getElementById('cliEntrega').value.trim(),
         observacoes: document.getElementById('cliObs').value.trim(),
         itens: itensPedidoAtual,
@@ -2337,6 +2670,7 @@
       document.getElementById('cliTel').value = p.cliente_telefone || '';
       document.getElementById('cliEnd').value = p.cliente_endereco || '';
       document.getElementById('cliPag').value = p.forma_pagamento || 'Pix';
+      document.getElementById('cliStatusPag').value = p.status_pagamento || 'Pago';
       document.getElementById('cliEntrega').value = p.previsao_entrega || '';
       document.getElementById('cliObs').value = p.observacoes || '';
       document.getElementById('descTipo').value = p.desconto_tipo || 'pct';
@@ -2381,6 +2715,7 @@
         localStorage.setItem('md3d_pedidos', JSON.stringify(pedidos));
         renderizarCatalogo();
         renderizarHistoricoPedidos();
+        renderizarFinanceiro();
       }
 
       const msg = editId ? 'Pedido atualizado com sucesso!' : 'Pedido salvo com sucesso!';
@@ -2417,11 +2752,7 @@
       });
     }
 
-    function imprimirPedidoPorId(id) {
-      const p = pedidos.find(x => x.id === id);
-      if (p) imprimirPedido(p);
-    }
-
+    // ====== QR CODE PIX (BR CODE OFICIAL) ======
     function gerarPayloadPix(valor) {
       const campo = (id, v) => id + String(v.length).padStart(2, '0') + v;
       const chave = '66209732000102';
@@ -2459,7 +2790,12 @@
       qr.make();
       return `<img src="${qr.createDataURL(4, 2)}" alt="QR Code Pix" />`;
     }
-    
+
+    function imprimirPedidoPorId(id) {
+      const p = pedidos.find(x => x.id === id);
+      if (p) imprimirPedido(p);
+    }
+
     function imprimirPedido(pedidoPronto) {
       const p = pedidoPronto || montarObjetoPedido();
       if (!p.itens || !p.itens.length) { alert('Adicione itens ao pedido antes de gerar o PDF.'); return; }
@@ -2532,10 +2868,9 @@
             <p style="font-size:0.8rem; color:#666; margin-top:6px;">Escaneie o QR Code ao lado</p>
           </div>
         </div>
-                
+
         <div class="p-footer">Obrigado pela preferência! • MD3D.LAB</div>
       `;
-
 
       const tituloOriginal = document.title;
       const nomeLimpo = (p.cliente_nome || 'Cliente').replace(/[\\/:*?"<>|]/g, '').trim();
@@ -2556,6 +2891,7 @@
       document.getElementById('pedEditBanner').classList.remove('show');
       document.getElementById('btnSalvarPedido').textContent = 'Salvar Pedido';
       document.getElementById('selCliente').value = '';
+      document.getElementById('cliStatusPag').value = 'Pago';
       ['cliNome', 'cliTel', 'cliEnd', 'cliEntrega', 'cliObs'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('descValor').value = 0;
       document.getElementById('freteValor').value = 0;
@@ -2574,6 +2910,7 @@
         localStorage.setItem('md3d_pedidos', JSON.stringify(pedidos));
         renderizarCatalogo();
         renderizarHistoricoPedidos();
+        renderizarFinanceiro();
       }
     }
 
@@ -2586,10 +2923,15 @@
       }
       el.innerHTML = pedidos.map(p => {
         const dt = p.created_at ? new Date(p.created_at).toLocaleDateString('pt-BR') : '';
+        const st = p.status_pagamento || 'Pago';
+        const stClass = st === 'Pago' ? 'pay-pago' : (st === 'Sinal 50%' ? 'pay-sinal' : 'pay-pendente');
         return `
           <div class="item-row">
             <div class="item-info">
-              <strong>${esc(p.cliente_nome)} — <span style="color:var(--gold)">${brl(p.total)}</span></strong>
+              <strong>
+                ${esc(p.cliente_nome)} — <span style="color:var(--gold)">${brl(p.total)}</span>
+                <span class="pay-badge ${stClass}">${esc(st)}</span>
+              </strong>
               <div class="item-meta">${dt} • ${(p.itens || []).length} item(ns) • ${esc(p.forma_pagamento || '')}</div>
             </div>
             <div class="item-actions">
@@ -2601,8 +2943,418 @@
       }).join('');
     }
 
+    // ====== GESTÃO: FINANCEIRO & GASTOS ======
+    function setPeriodoFin(p, btn) {
+      periodoFin = p;
+      document.querySelectorAll('#finPeriodGroup .pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('finCustomDates').style.display = p === 'custom' ? 'grid' : 'none';
+      renderizarFinanceiro();
+    }
+
+    function obterIntervaloFin() {
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth();
+      const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+      if (periodoFin === 'mes_atual') {
+        return { ini: toISO(new Date(y, m, 1)), fim: toISO(new Date(y, m + 1, 0)) };
+      }
+      if (periodoFin === 'mes_anterior') {
+        return { ini: toISO(new Date(y, m - 1, 1)), fim: toISO(new Date(y, m, 0)) };
+      }
+      if (periodoFin === '30d') {
+        const d30 = new Date(now);
+        d30.setDate(d30.getDate() - 29);
+        return { ini: toISO(d30), fim: toISO(now) };
+      }
+      if (periodoFin === 'ano') {
+        return { ini: `${y}-01-01`, fim: `${y}-12-31` };
+      }
+      if (periodoFin === 'custom') {
+        return {
+          ini: document.getElementById('finDataIni').value || '2000-01-01',
+          fim: document.getElementById('finDataFim').value || '2099-12-31'
+        };
+      }
+      return { ini: '2000-01-01', fim: '2099-12-31' };
+    }
+
+    function dataNoIntervalo(isoDateStr, ini, fim) {
+      if (!isoDateStr) return true;
+      const d = String(isoDateStr).slice(0, 10);
+      return d >= ini && d <= fim;
+    }
+
+    async function salvarDespesa() {
+      const id = document.getElementById('despId').value;
+      const descricao = document.getElementById('despDesc').value.trim();
+      const valor = parseFloat(document.getElementById('despValor').value);
+      if (!descricao) { alert('Informe o que você comprou.'); return; }
+      if (isNaN(valor) || valor <= 0) { alert('Informe um valor maior que zero.'); return; }
+
+      const payload = {
+        descricao,
+        categoria: document.getElementById('despCat').value,
+        valor: Number(valor.toFixed(2)),
+        data_compra: document.getElementById('despData').value || hojeISO(),
+        observacoes: document.getElementById('despObs').value.trim()
+      };
+
+      if (sb && currentUser) {
+        const res = id
+          ? await sb.from('despesas').update(payload).eq('id', id)
+          : await sb.from('despesas').insert(payload);
+        if (res.error) { alert('Erro ao salvar gasto: ' + res.error.message); return; }
+        await carregarDaNuvem();
+      } else {
+        if (id) {
+          despesas = despesas.map(d => d.id === id ? { ...d, ...payload } : d);
+        } else {
+          despesas.unshift({ id: 'desp_' + Date.now(), ...payload });
+        }
+        localStorage.setItem('md3d_despesas', JSON.stringify(despesas));
+        renderizarFinanceiro();
+      }
+      limparFormDespesa();
+    }
+
+    function editarDespesa(id) {
+      const d = despesas.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('despId').value = d.id;
+      document.getElementById('despDesc').value = d.descricao || '';
+      document.getElementById('despCat').value = d.categoria || 'Filamentos';
+      document.getElementById('despValor').value = d.valor || 0;
+      document.getElementById('despData').value = (d.data_compra || hojeISO()).slice(0, 10);
+      document.getElementById('despObs').value = d.observacoes || '';
+      document.getElementById('despFormTitle').textContent = 'Editando Gasto';
+      document.getElementById('btnCancelDesp').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function limparFormDespesa() {
+      ['despId', 'despDesc', 'despValor', 'despObs'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('despData').value = hojeISO();
+      document.getElementById('despFormTitle').textContent = 'Lançar Gasto / Compra de Material';
+      document.getElementById('btnCancelDesp').style.display = 'none';
+    }
+
+    async function excluirDespesa(id) {
+      if (!confirm('Excluir este lançamento de gasto?')) return;
+      if (sb && currentUser) {
+        await sb.from('despesas').delete().eq('id', id);
+        await carregarDaNuvem();
+      } else {
+        despesas = despesas.filter(d => d.id !== id);
+        localStorage.setItem('md3d_despesas', JSON.stringify(despesas));
+        renderizarFinanceiro();
+      }
+    }
+
+    function renderizarFinanceiro() {
+      const { ini, fim } = obterIntervaloFin();
+
+      const pedPeriodo = pedidos.filter(p => dataNoIntervalo(p.created_at, ini, fim));
+      const despPeriodo = despesas.filter(d => dataNoIntervalo(d.data_compra || d.created_at, ini, fim));
+
+      let totalRecebido = 0;
+      let totalAReceber = 0;
+      let totalFaturadoBruto = 0;
+      let custoProducaoVendas = 0;
+
+      pedPeriodo.forEach(p => {
+        const val = Number(p.total) || 0;
+        totalFaturadoBruto += val;
+        const st = p.status_pagamento || 'Pago';
+        if (st === 'Pago') totalRecebido += val;
+        else if (st === 'Sinal 50%') { totalRecebido += val * 0.5; totalAReceber += val * 0.5; }
+        else totalAReceber += val;
+
+        (p.itens || []).forEach(it => {
+          const prod = produtos.find(x => (it.produto_id && x.id === it.produto_id) || norm(x.nome) === norm(it.nome));
+          if (prod) {
+            custoProducaoVendas += (Number(prod.custo) || 0) * (Number(it.qtd) || 0);
+          }
+        });
+      });
+
+      let totalGastos = 0;
+      let totalInvestimento = 0;
+      let totalInsumos = 0;
+      const porCat = {};
+
+      despPeriodo.forEach(d => {
+        const v = Number(d.valor) || 0;
+        const cat = d.categoria || 'Manutenção / Outros';
+        totalGastos += v;
+        porCat[cat] = (porCat[cat] || 0) + v;
+        if (cat === 'Ferramentas / Investimento') totalInvestimento += v;
+        else if (cat !== 'Retirada') totalInsumos += v;
+      });
+
+      const saldoCaixa = totalRecebido - totalGastos;
+      const lucroVendas = totalFaturadoBruto - custoProducaoVendas;
+
+      document.getElementById('finRecebido').textContent = brl(totalRecebido);
+      document.getElementById('finAReceber').textContent = totalAReceber > 0
+        ? `A receber: ${brl(totalAReceber)}`
+        : 'Tudo recebido';
+      document.getElementById('finGastos').textContent = brl(totalGastos);
+      document.getElementById('finGastosSub').textContent = `Insumos: ${brl(totalInsumos)} • Invest.: ${brl(totalInvestimento)}`;
+
+      const saldoEl = document.getElementById('finSaldo');
+      saldoEl.textContent = brl(saldoCaixa);
+      saldoEl.style.color = saldoCaixa >= 0 ? 'var(--gold)' : '#f87171';
+
+      document.getElementById('finLucroVendas').textContent = brl(lucroVendas);
+      document.getElementById('finQtdPedidos').textContent = `${pedPeriodo.length} pedido(s) no período`;
+
+      // Gráfico de barras por categoria de gasto
+      const catEl = document.getElementById('finCatBreakdown');
+      const entries = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        catEl.innerHTML = '';
+      } else {
+        catEl.innerHTML = `<div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; color:var(--muted); margin:6px 0 10px;">Gastos por Categoria</div>` +
+          entries.map(([cat, val]) => {
+            const pct = totalGastos > 0 ? Math.round((val / totalGastos) * 100) : 0;
+            return `
+              <div class="cat-bar-row">
+                <div class="cat-bar-top">
+                  <span>${esc(cat)}</span>
+                  <strong>${brl(val)} <span style="color:var(--muted); font-weight:500;">(${pct}%)</span></strong>
+                </div>
+                <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
+              </div>`;
+          }).join('');
+      }
+
+      // Lista de despesas
+      document.getElementById('despCount').textContent = despPeriodo.length;
+      const listEl = document.getElementById('listaDespesas');
+      if (!despPeriodo.length) {
+        listEl.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Nenhum gasto lançado neste período.</p>';
+      } else {
+        listEl.innerHTML = despPeriodo.map(d => `
+          <div class="item-row">
+            <div class="item-info">
+              <strong>${esc(d.descricao)} — <span style="color:#f87171;">${brl(d.valor)}</span></strong>
+              <span class="cat-tag">${esc(d.categoria)}</span>
+              <div class="item-meta">
+                ${isoParaBR(d.data_compra)}${d.observacoes ? ' • ' + esc(d.observacoes) : ''}
+              </div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="editarDespesa('${d.id}')">Editar</button>
+              <button type="button" class="btn btn-danger" onclick="excluirDespesa('${d.id}')">✕</button>
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    // ====== GESTÃO: FILAMENTOS (ESTILO NOTION) ======
+    function setFiltroFilTipo(tipo, btn) {
+      filtroFilTipo = tipo;
+      document.querySelectorAll('#filTipoFilterGroup .pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderizarFilamentos();
+    }
+
+    async function salvarFilamento() {
+      const btn = document.getElementById('btnSalvarFil');
+      const id = document.getElementById('filId').value;
+      const nome = document.getElementById('filNome').value.trim();
+      if (!nome) { alert('Digite o nome ou cor do filamento.'); return; }
+
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      try {
+        let imagemUrl = document.getElementById('filImgAtual').value || null;
+        const fileInput = document.getElementById('filImgInput');
+        const file = fileInput.files && fileInput.files[0];
+
+        if (file) {
+          if (sb && currentUser) {
+            const { blob } = await processarImagem(file, 800, 0.82);
+            const path = `${currentUser.id}/fil_${Date.now()}.jpg`;
+            const { error: upErr } = await sb.storage.from('produtos').upload(path, blob, {
+              contentType: 'image/jpeg',
+              upsert: true
+            });
+            if (upErr) throw upErr;
+            const { data: pub } = sb.storage.from('produtos').getPublicUrl(path);
+            imagemUrl = pub.publicUrl;
+          } else {
+            const localImg = await processarImagem(file, 480, 0.72);
+            imagemUrl = localImg.dataUrl;
+          }
+        }
+
+        const payload = {
+          nome,
+          marca: document.getElementById('filMarca').value.trim(),
+          tipo: document.getElementById('filTipo').value,
+          cor_hex: document.getElementById('filCor').value || '#ffc400',
+          imagem: imagemUrl,
+          fechados: Math.max(0, parseInt(document.getElementById('filFechados').value) || 0),
+          abertos: Math.max(0, parseInt(document.getElementById('filAbertos').value) || 0)
+        };
+
+        if (sb && currentUser) {
+          const res = id
+            ? await sb.from('filamentos').update(payload).eq('id', id)
+            : await sb.from('filamentos').insert(payload);
+          if (res.error) throw res.error;
+          await carregarDaNuvem();
+        } else {
+          if (id) {
+            filamentos = filamentos.map(f => f.id === id ? { ...f, ...payload } : f);
+          } else {
+            filamentos.push({ id: 'fil_' + Date.now(), ...payload });
+          }
+          localStorage.setItem('md3d_filamentos', JSON.stringify(filamentos));
+          renderizarFilamentos();
+        }
+        limparFormFilamento();
+      } catch (err) {
+        alert('Erro ao salvar filamento: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar Filamento';
+      }
+    }
+
+    function editarFilamento(id) {
+      const f = filamentos.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById('filId').value = f.id;
+      document.getElementById('filImgAtual').value = f.imagem || '';
+      document.getElementById('filImgInput').value = '';
+      document.getElementById('filNome').value = f.nome || '';
+      document.getElementById('filMarca').value = f.marca || '';
+      document.getElementById('filTipo').value = f.tipo || 'PLA';
+      document.getElementById('filCor').value = f.cor_hex || '#ffc400';
+      document.getElementById('filFechados').value = f.fechados || 0;
+      document.getElementById('filAbertos').value = f.abertos || 0;
+      document.getElementById('filFormTitle').textContent = 'Editando Filamento';
+      document.getElementById('btnCancelFil').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function limparFormFilamento() {
+      ['filId', 'filImgAtual', 'filNome', 'filMarca', 'filImgInput'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('filTipo').value = 'PLA';
+      document.getElementById('filCor').value = '#ffc400';
+      document.getElementById('filFechados').value = 1;
+      document.getElementById('filAbertos').value = 0;
+      document.getElementById('filFormTitle').textContent = 'Cadastrar Filamento';
+      document.getElementById('btnCancelFil').style.display = 'none';
+    }
+
+    async function alterarQtdFilamento(id, campo, delta) {
+      const f = filamentos.find(x => x.id === id);
+      if (!f) return;
+      const novoVal = Math.max(0, (parseInt(f[campo]) || 0) + delta);
+      f[campo] = novoVal;
+      if (sb && currentUser) {
+        await sb.from('filamentos').update({ [campo]: novoVal }).eq('id', id);
+      }
+      localStorage.setItem('md3d_filamentos', JSON.stringify(filamentos));
+      renderizarFilamentos();
+    }
+
+    async function abrirRoloFilamento(id) {
+      const f = filamentos.find(x => x.id === id);
+      if (!f || (parseInt(f.fechados) || 0) <= 0) return;
+      f.fechados = Math.max(0, (parseInt(f.fechados) || 0) - 1);
+      f.abertos = (parseInt(f.abertos) || 0) + 1;
+      if (sb && currentUser) {
+        await sb.from('filamentos').update({ fechados: f.fechados, abertos: f.abertos }).eq('id', id);
+      }
+      localStorage.setItem('md3d_filamentos', JSON.stringify(filamentos));
+      renderizarFilamentos();
+    }
+
+    async function excluirFilamento(id) {
+      if (!confirm('Excluir este filamento da lista?')) return;
+      if (sb && currentUser) {
+        await sb.from('filamentos').delete().eq('id', id);
+        await carregarDaNuvem();
+      } else {
+        filamentos = filamentos.filter(f => f.id !== id);
+        localStorage.setItem('md3d_filamentos', JSON.stringify(filamentos));
+        renderizarFilamentos();
+      }
+    }
+
+    function renderizarFilamentos() {
+      const busca = (document.getElementById('buscaFilamento').value || '').toLowerCase();
+      const filtrados = filamentos.filter(f => {
+        if (filtroFilTipo !== 'todos' && (f.tipo || 'PLA') !== filtroFilTipo) return false;
+        return (f.nome || '').toLowerCase().includes(busca) || (f.marca || '').toLowerCase().includes(busca);
+      });
+
+      const totalFechados = filamentos.reduce((s, f) => s + (parseInt(f.fechados) || 0), 0);
+      const totalAbertos = filamentos.reduce((s, f) => s + (parseInt(f.abertos) || 0), 0);
+      document.getElementById('filTotalRolos').textContent = `${totalFechados} fechados • ${totalAbertos} abertos`;
+
+      const el = document.getElementById('listaFilamentos');
+      if (!filtrados.length) {
+        el.innerHTML = '<p style="color:var(--muted); font-size:0.85rem; grid-column:1/-1;">Nenhum filamento cadastrado ainda.</p>';
+        return;
+      }
+
+      el.innerHTML = filtrados.map(f => {
+        const fech = parseInt(f.fechados) || 0;
+        const aber = parseInt(f.abertos) || 0;
+        const low = fech === 0;
+        const coverHtml = f.imagem
+          ? `<img src="${esc(f.imagem)}" alt="${esc(f.nome)}" />`
+          : `<div class="fil-swatch" style="background:${esc(f.cor_hex || '#ffc400')};"></div>`;
+
+        return `
+          <div class="fil-card ${low ? 'low' : ''}">
+            <div class="fil-cover">
+              ${coverHtml}
+              <span class="fil-type-badge">${esc(f.tipo || 'PLA')}</span>
+              ${low ? '<span class="fil-alert-badge">Repor</span>' : ''}
+            </div>
+            <div class="fil-body">
+              <div>
+                <div class="fil-name">${esc(f.nome)}</div>
+                <div class="fil-brand">${esc(f.marca || 'Marca não informada')}</div>
+              </div>
+              <div class="fil-counts">
+                <div class="fil-count-line">
+                  <span>Fechados: <strong>${fech}</strong></span>
+                  <div style="display:flex; gap:4px;">
+                    <button type="button" class="qty-btn" onclick="alterarQtdFilamento('${f.id}', 'fechados', -1)">−</button>
+                    <button type="button" class="qty-btn" onclick="alterarQtdFilamento('${f.id}', 'fechados', 1)">+</button>
+                  </div>
+                </div>
+                <div class="fil-count-line">
+                  <span>Abertos: <strong>${aber}</strong></span>
+                  <div style="display:flex; gap:4px;">
+                    <button type="button" class="qty-btn" onclick="alterarQtdFilamento('${f.id}', 'abertos', -1)">−</button>
+                    <button type="button" class="qty-btn" onclick="alterarQtdFilamento('${f.id}', 'abertos', 1)">+</button>
+                  </div>
+                </div>
+              </div>
+              <div class="fil-actions">
+                ${fech > 0 ? `<button type="button" class="btn btn-green btn-sm" style="flex:1;" onclick="abrirRoloFilamento('${f.id}')">Abrir rolo</button>` : ''}
+                <button type="button" class="btn btn-secondary btn-sm" onclick="editarFilamento('${f.id}')">Editar</button>
+                <button type="button" class="btn btn-danger" onclick="excluirFilamento('${f.id}')">✕</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
     // ====== INICIALIZAÇÃO ======
     async function init() {
+      document.getElementById('despData').value = hojeISO();
       carregarFixos();
       calcular();
       renderizarFotosForm();
@@ -2610,6 +3362,8 @@
       renderizarCatalogo();
       renderizarClientes();
       renderizarHistoricoPedidos();
+      renderizarFinanceiro();
+      renderizarFilamentos();
       if (sb) {
         const { data } = await sb.auth.getSession();
         currentUser = data.session ? data.session.user : null;
