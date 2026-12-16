@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MD3D.LAB | Calculadora, Catálogo, Clientes & Pedidos</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #0a0a0a;
@@ -772,11 +773,24 @@
         border: 1px solid #ccc;
         background: #f9f9f9;
         border-radius: 8px;
-        padding: 10px 12px;
+        padding: 12px;
         font-size: 0.88rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
       }
-      .p-pix p { margin: 2px 0; }
-      
+      .p-pix p { margin: 3px 0; }
+      .p-pix-qr img {
+        width: 115px;
+        height: 115px;
+        display: block;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        background: #fff;
+        padding: 4px;
+      }
+          
       .p-footer {
         margin-top: 28px;
         border-top: 1px dashed #bbb;
@@ -2408,6 +2422,44 @@
       if (p) imprimirPedido(p);
     }
 
+    function gerarPayloadPix(valor) {
+      const campo = (id, v) => id + String(v.length).padStart(2, '0') + v;
+      const chave = '66209732000102';
+      const nome = 'ANA RUTH FERREIRA SOARES';
+      const cidade = 'JOAO PESSOA';
+
+      const conta = campo('00', 'br.gov.bcb.pix') + campo('01', chave);
+      let payload =
+        campo('00', '01') +
+        campo('26', conta) +
+        campo('52', '0000') +
+        campo('53', '986') +
+        (valor > 0 ? campo('54', Number(valor).toFixed(2)) : '') +
+        campo('58', 'BR') +
+        campo('59', nome) +
+        campo('60', cidade) +
+        campo('62', campo('05', '***')) +
+        '6304';
+
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= payload.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xFFFF;
+        }
+      }
+      return payload + crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function gerarQrCodePixImg(valor) {
+      if (typeof qrcode === 'undefined') return '';
+      const qr = qrcode(0, 'M');
+      qr.addData(gerarPayloadPix(valor));
+      qr.make();
+      return `<img src="${qr.createDataURL(4, 2)}" alt="QR Code Pix" />`;
+    }
+    
     function imprimirPedido(pedidoPronto) {
       const p = pedidoPronto || montarObjetoPedido();
       if (!p.itens || !p.itens.length) { alert('Adicione itens ao pedido antes de gerar o PDF.'); return; }
@@ -2472,11 +2524,15 @@
         </div>
 
         <div class="p-pix">
-          <p><strong>Dados para Pagamento via Pix</strong></p>
-          <p><strong>Chave (CNPJ):</strong> 66.209.732/0001-02</p>
-          <p><strong>Titular:</strong> Ana Ruth Ferreira Soares</p>
+          <div>
+            <p><strong>Pagamento via Pix</strong></p>
+            <p><strong>Chave (CNPJ):</strong> 66.209.732/0001-02</p>
+            <p><strong>Titular:</strong> Ana Ruth Ferreira Soares</p>
+            <p style="font-size:0.78rem; color:#555; margin-top:6px;">Escaneie o QR Code ao lado — o valor de <strong>${brl(p.total)}</strong> já entra automaticamente.</p>
+          </div>
+          <div class="p-pix-qr">${gerarQrCodePixImg(p.total)}</div>
         </div>
-        
+                
         <div class="p-footer">Obrigado pela preferência! • MD3D.LAB</div>
       `;
 
