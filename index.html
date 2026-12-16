@@ -771,16 +771,16 @@
       .p-pix {
         margin-top: 18px;
         border: 1px solid #ccc;
-        background: #f9f9f9;
+        background: #fff;
         border-radius: 8px;
-        padding: 12px;
-        font-size: 0.88rem;
+        padding: 14px;
+        font-size: 0.9rem;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 14px;
+        justify-content: flex-start;
+        gap: 18px;
       }
-      .p-pix p { margin: 3px 0; }
+      .p-pix p { margin: 4px 0; }
       .p-pix-qr img {
         width: 115px;
         height: 115px;
@@ -2524,13 +2524,13 @@
         </div>
 
         <div class="p-pix">
+          <div class="p-pix-qr">${gerarQrCodePixImg(p.total)}</div>
           <div>
             <p><strong>Pagamento via Pix</strong></p>
             <p><strong>Chave (CNPJ):</strong> 66.209.732/0001-02</p>
             <p><strong>Titular:</strong> Ana Ruth Ferreira Soares</p>
-            <p style="font-size:0.78rem; color:#555; margin-top:6px;">Escaneie o QR Code ao lado — o valor de <strong>${brl(p.total)}</strong> já entra automaticamente.</p>
+            <p style="font-size:0.8rem; color:#666; margin-top:6px;">Escaneie o QR Code ao lado</p>
           </div>
-          <div class="p-pix-qr">${gerarQrCodePixImg(p.total)}</div>
         </div>
                 
         <div class="p-footer">Obrigado pela preferência! • MD3D.LAB</div>
