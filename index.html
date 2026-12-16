@@ -588,7 +588,7 @@
       font-size: 0.72rem;
     }
 
-    /* Miniatura na lista do catálogo */
+    /* Miniatura na lista */
     .thumb-wrap { position: relative; flex-shrink: 0; cursor: pointer; }
     .prod-thumb {
       width: 60px;
@@ -1374,31 +1374,38 @@
 
           <div class="field">
             <label for="despDesc">O que você comprou?</label>
-            <input type="text" id="despDesc" placeholder="Ex.: 2 rolos PLA 3D LAB, tintas Acrilex, sacolas kraft..." />
+            <input type="text" id="despDesc" placeholder="Ex.: Bambu Lab A1 + AMS, 2 rolos PLA, tintas Acrilex..." />
+          </div>
+
+          <div class="field">
+            <label for="despCat">Categoria</label>
+            <select id="despCat">
+              <option value="Filamentos">Filamentos</option>
+              <option value="Acabamento / Pintura">Acabamento / Pintura</option>
+              <option value="Componentes / Acessórios">Componentes / Acessórios</option>
+              <option value="Embalagem e Conservação">Embalagem e Conservação</option>
+              <option value="Ferramentas / Investimento">Ferramentas / Investimento</option>
+              <option value="Manutenção / Outros">Manutenção / Outros</option>
+              <option value="Retirada">Retirada</option>
+            </select>
           </div>
 
           <div class="grid-2">
             <div class="field">
-              <label for="despCat">Categoria</label>
-              <select id="despCat">
-                <option value="Filamentos">Filamentos</option>
-                <option value="Acabamento / Pintura">Acabamento / Pintura</option>
-                <option value="Componentes / Acessórios">Componentes / Acessórios</option>
-                <option value="Embalagem e Conservação">Embalagem e Conservação</option>
-                <option value="Ferramentas / Investimento">Ferramentas / Investimento</option>
-                <option value="Manutenção / Outros">Manutenção / Outros</option>
-                <option value="Retirada">Retirada</option>
-              </select>
+              <label for="despValor">Valor total (R$)</label>
+              <input type="number" id="despValor" step="0.01" min="0" placeholder="0,00" oninput="atualizarPreviewParcela()" />
             </div>
             <div class="field">
-              <label for="despValor">Valor (R$)</label>
-              <input type="number" id="despValor" step="0.01" min="0" placeholder="0,00" />
+              <label for="despParcelas">Parcelas (x)</label>
+              <input type="number" id="despParcelas" min="1" max="36" step="1" value="1" oninput="atualizarPreviewParcela()" />
             </div>
           </div>
 
+          <div id="despParcelaPreview" style="display:none; margin:-4px 0 12px; padding:8px 11px; border-radius:8px; background:rgba(255,196,0,0.12); border:1px solid rgba(255,196,0,0.4); color:var(--gold); font-size:0.82rem; font-weight:700;"></div>
+
           <div class="grid-2">
             <div class="field">
-              <label for="despData">Data da compra</label>
+              <label for="despData">Data da compra / 1ª parcela</label>
               <input type="date" id="despData" />
             </div>
             <div class="field">
@@ -1541,7 +1548,7 @@
     </div>
   </div>
 
-  <!-- POPUP FICHA / VITRINE DO PRODUTO (MODO CLIENTE) -->
+  <!-- POPUP FICHA / VITRINE DO PRODUTO & GALERIA -->
   <div class="modal-backdrop no-print" id="productModal" onclick="fecharFichaProduto()">
     <div class="product-modal" onclick="event.stopPropagation()">
       <div class="pm-topbar">
@@ -1868,8 +1875,8 @@
         descEl.style.display = 'none';
       }
 
-      atualizarFichaUI();
       document.getElementById('pmBtnAddOrder').parentElement.style.display = 'grid';
+      atualizarFichaUI();
       document.getElementById('productModal').classList.add('open');
     }
 
@@ -2089,7 +2096,7 @@
         sb.from('categorias').select('*').order('nome', { ascending: true }),
         sb.from('clientes').select('*').order('nome', { ascending: true }),
         sb.from('pedidos').select('*').order('created_at', { ascending: false }).limit(200),
-        sb.from('despesas').select('*').order('data_compra', { ascending: false }).limit(300),
+        sb.from('despesas').select('*').order('data_compra', { ascending: false }).limit(500),
         sb.from('filamentos').select('*').order('nome', { ascending: true })
       ]);
       if (resP.data) { produtos = resP.data; localStorage.setItem('md3d_produtos', JSON.stringify(produtos)); }
@@ -3064,16 +3071,42 @@
       document.getElementById('productModal').classList.add('open');
     }
 
+    function atualizarPreviewParcela() {
+      const box = document.getElementById('despParcelaPreview');
+      if (!box) return;
+      const editando = !!document.getElementById('despId').value;
+      const valor = parseFloat(document.getElementById('despValor').value) || 0;
+      const parcelas = Math.max(1, parseInt(document.getElementById('despParcelas').value) || 1);
+
+      if (!editando && valor > 0 && parcelas > 1) {
+        const valParc = valor / parcelas;
+        box.textContent = `Serão lançadas ${parcelas} parcelas de ${brl(valParc)} (1 por mês a partir da data escolhida).`;
+        box.style.display = 'block';
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function adicionarMesesISO(isoDate, meses) {
+      const [y, m, d] = String(isoDate || hojeISO()).slice(0, 10).split('-').map(Number);
+      const alvo = new Date(y, (m - 1) + meses, 1);
+      const ultimoDia = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate();
+      const diaFinal = Math.min(d || 1, ultimoDia);
+      return `${alvo.getFullYear()}-${String(alvo.getMonth() + 1).padStart(2, '0')}-${String(diaFinal).padStart(2, '0')}`;
+    }
+
     async function salvarDespesa() {
       const btn = document.getElementById('btnSalvarDesp');
       const id = document.getElementById('despId').value;
       const descricao = document.getElementById('despDesc').value.trim();
       const valor = parseFloat(document.getElementById('despValor').value);
+      const parcelas = id ? 1 : Math.max(1, Math.min(36, parseInt(document.getElementById('despParcelas').value) || 1));
+
       if (!descricao) { alert('Informe o que você comprou.'); return; }
       if (isNaN(valor) || valor <= 0) { alert('Informe um valor maior que zero.'); return; }
 
       btn.disabled = true;
-      btn.textContent = 'Salvando...';
+      btn.textContent = parcelas > 1 ? `Salvando ${parcelas} parcelas...` : 'Salvando...';
 
       try {
         const urlsFinais = [];
@@ -3099,30 +3132,58 @@
           }
         }
 
-        const payload = {
-          descricao,
-          categoria: document.getElementById('despCat').value,
-          valor: Number(valor.toFixed(2)),
-          data_compra: document.getElementById('despData').value || hojeISO(),
-          observacoes: document.getElementById('despObs').value.trim(),
-          imagens: urlsFinais
-        };
+        const categoria = document.getElementById('despCat').value;
+        const dataBase = document.getElementById('despData').value || hojeISO();
+        const observacoes = document.getElementById('despObs').value.trim();
 
-        if (sb && currentUser) {
-          const res = id
-            ? await sb.from('despesas').update(payload).eq('id', id)
-            : await sb.from('despesas').insert(payload);
-          if (res.error) throw res.error;
-          await carregarDaNuvem();
-        } else {
-          if (id) {
-            despesas = despesas.map(d => d.id === id ? { ...d, ...payload } : d);
+        if (id) {
+          const payload = {
+            descricao,
+            categoria,
+            valor: Number(valor.toFixed(2)),
+            data_compra: dataBase,
+            observacoes,
+            imagens: urlsFinais
+          };
+          if (sb && currentUser) {
+            const res = await sb.from('despesas').update(payload).eq('id', id);
+            if (res.error) throw res.error;
+            await carregarDaNuvem();
           } else {
-            despesas.unshift({ id: 'desp_' + Date.now(), ...payload });
+            despesas = despesas.map(d => d.id === id ? { ...d, ...payload } : d);
+            localStorage.setItem('md3d_despesas', JSON.stringify(despesas));
+            renderizarFinanceiro();
           }
-          localStorage.setItem('md3d_despesas', JSON.stringify(despesas));
-          renderizarFinanceiro();
+        } else {
+          const valorBase = Math.floor((valor / parcelas) * 100) / 100;
+          const diferencaCentavos = Number((valor - (valorBase * parcelas)).toFixed(2));
+          const novosRegistros = [];
+
+          for (let i = 0; i < parcelas; i++) {
+            const valParcela = i === 0 ? Number((valorBase + diferencaCentavos).toFixed(2)) : valorBase;
+            novosRegistros.push({
+              descricao: parcelas > 1 ? `${descricao} (${i + 1}/${parcelas})` : descricao,
+              categoria,
+              valor: valParcela,
+              data_compra: adicionarMesesISO(dataBase, i),
+              observacoes,
+              imagens: urlsFinais
+            });
+          }
+
+          if (sb && currentUser) {
+            const res = await sb.from('despesas').insert(novosRegistros);
+            if (res.error) throw res.error;
+            await carregarDaNuvem();
+          } else {
+            novosRegistros.forEach((reg, idx) => {
+              despesas.unshift({ id: `desp_${Date.now()}_${idx}`, ...reg });
+            });
+            localStorage.setItem('md3d_despesas', JSON.stringify(despesas));
+            renderizarFinanceiro();
+          }
         }
+
         limparFormDespesa();
       } catch (err) {
         alert('Erro ao salvar gasto: ' + (err.message || err));
@@ -3139,11 +3200,14 @@
       document.getElementById('despDesc').value = d.descricao || '';
       document.getElementById('despCat').value = d.categoria || 'Filamentos';
       document.getElementById('despValor').value = d.valor || 0;
+      document.getElementById('despParcelas').value = 1;
+      document.getElementById('despParcelas').disabled = true;
       document.getElementById('despData').value = (d.data_compra || hojeISO()).slice(0, 10);
       document.getElementById('despObs').value = d.observacoes || '';
       document.getElementById('despImgInput').value = '';
       despFotosFormAtual = (Array.isArray(d.imagens) ? d.imagens : []).slice(0, MAX_FOTOS).map(url => ({ url, previewUrl: url }));
       renderizarFotosDesp();
+      atualizarPreviewParcela();
       document.getElementById('despFormTitle').textContent = 'Editando Gasto';
       document.getElementById('btnCancelDesp').style.display = 'inline-block';
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3151,9 +3215,12 @@
 
     function limparFormDespesa() {
       ['despId', 'despDesc', 'despValor', 'despObs', 'despImgInput'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('despParcelas').value = 1;
+      document.getElementById('despParcelas').disabled = false;
       document.getElementById('despData').value = hojeISO();
       despFotosFormAtual = [];
       renderizarFotosDesp();
+      atualizarPreviewParcela();
       document.getElementById('despFormTitle').textContent = 'Lançar Gasto / Compra de Material';
       document.getElementById('btnCancelDesp').style.display = 'none';
     }
