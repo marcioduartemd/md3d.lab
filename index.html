@@ -1393,7 +1393,7 @@
           <div class="grid-2">
             <div class="field">
               <label for="despValor">Valor total (R$)</label>
-              <input type="number" id="despValor" step="0.01" min="0" placeholder="0,00" oninput="atualizarPreviewParcela()" />
+              <input type="text" inputmode="numeric" id="despValor" placeholder="0,00" oninput="formatarMoedaInput(this); atualizarPreviewParcela()" />
             </div>
             <div class="field">
               <label for="despParcelas">Parcelas (x)</label>
@@ -3071,11 +3071,23 @@
       document.getElementById('productModal').classList.add('open');
     }
 
+    function formatarMoedaInput(el) {
+      const digits = el.value.replace(/\D/g, '');
+      if (!digits) { el.value = ''; return; }
+      const num = parseInt(digits, 10) / 100;
+      el.value = num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function lerMoedaInput(id) {
+      const val = (document.getElementById(id)?.value || '').replace(/\./g, '').replace(',', '.');
+      return parseFloat(val) || 0;
+    }
+    
     function atualizarPreviewParcela() {
       const box = document.getElementById('despParcelaPreview');
       if (!box) return;
       const editando = !!document.getElementById('despId').value;
-      const valor = parseFloat(document.getElementById('despValor').value) || 0;
+      const valor = lerMoedaInput('despValor');
       const parcelas = Math.max(1, parseInt(document.getElementById('despParcelas').value) || 1);
 
       if (!editando && valor > 0 && parcelas > 1) {
@@ -3099,7 +3111,7 @@
       const btn = document.getElementById('btnSalvarDesp');
       const id = document.getElementById('despId').value;
       const descricao = document.getElementById('despDesc').value.trim();
-      const valor = parseFloat(document.getElementById('despValor').value);
+      const valor = lerMoedaInput('despValor');
       const parcelas = id ? 1 : Math.max(1, Math.min(36, parseInt(document.getElementById('despParcelas').value) || 1));
 
       if (!descricao) { alert('Informe o que você comprou.'); return; }
@@ -3199,7 +3211,7 @@
       document.getElementById('despId').value = d.id;
       document.getElementById('despDesc').value = d.descricao || '';
       document.getElementById('despCat').value = d.categoria || 'Filamentos';
-      document.getElementById('despValor').value = d.valor || 0;
+      document.getElementById('despValor').value = (Number(d.valor) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('despParcelas').value = 1;
       document.getElementById('despParcelas').disabled = true;
       document.getElementById('despData').value = (d.data_compra || hojeISO()).slice(0, 10);
