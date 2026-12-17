@@ -1403,15 +1403,14 @@
 
           <div id="despParcelaPreview" style="display:none; margin:-4px 0 12px; padding:8px 11px; border-radius:8px; background:rgba(255,196,0,0.12); border:1px solid rgba(255,196,0,0.4); color:var(--gold); font-size:0.82rem; font-weight:700;"></div>
 
-          <div class="grid-2">
-            <div class="field">
-              <label for="despData">Data da compra / 1ª parcela</label>
-              <input type="date" id="despData" />
-            </div>
-            <div class="field">
-              <label for="despObs">Loja / Observação (opcional)</label>
-              <input type="text" id="despObs" placeholder="Ex.: Shopee, Mercado Livre..." />
-            </div>
+          <div class="field">
+            <label for="despData">Data da compra / 1ª parcela</label>
+            <input type="date" id="despData" />
+          </div>
+
+          <div class="field">
+            <label for="despObs">Loja / Observação (opcional — dê Enter para adicionar linhas)</label>
+            <textarea id="despObs" rows="3" placeholder="Ex.: Loja: 3DLAB&#10;- 2x PLA Premium Areia Duna&#10;- 1x PLA Premium Rosa Fúcsia"></textarea>
           </div>
 
           <div class="field">
@@ -1426,8 +1425,18 @@
         </div>
 
         <div class="card">
-          <div class="section-title">
-            <span>Gastos do Período (<span id="despCount">0</span>)</span>
+          <div class="section-title" style="flex-wrap:wrap; gap:8px;">
+            <span id="despListTitle">Últimas Compras (<span id="despCount">0</span>)</span>
+            <select id="despOrdem" onchange="renderizarFinanceiro()" style="background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:5px 8px; font-size:0.75rem; font-weight:600; outline:none;">
+              <option value="recente">Mais recente</option>
+              <option value="antigo">Mais antigo</option>
+              <option value="maior">Maior valor</option>
+              <option value="menor">Menor valor</option>
+            </select>
+          </div>
+          <div class="mode-switch" style="margin-bottom:12px;">
+            <button type="button" class="mode-btn active" id="btnDespModoTotal" onclick="setDespModoLista('agrupado')">Compras (Total)</button>
+            <button type="button" class="mode-btn" id="btnDespModoParc" onclick="setDespModoLista('periodo')">Parcelas do Período</button>
           </div>
           <div id="listaDespesas"></div>
         </div>
@@ -1610,6 +1619,7 @@
     let itensPedidoAtual = [];
     let categoriaFiltro = 'todas';
     let periodoFin = 'mes_atual';
+    let despModoLista = 'agrupado';
     let filtroFilTipo = 'todos';
 
     let fotosFormAtual = [];
@@ -2961,12 +2971,22 @@
     }
 
     // ====== GESTÃO: FINANCEIRO & GASTOS ======
+    function setDespModoLista(modo) {
+      despModoLista = modo;
+      const bTot = document.getElementById('btnDespModoTotal');
+      const bPar = document.getElementById('btnDespModoParc');
+      if (bTot) bTot.classList.toggle('active', modo === 'agrupado');
+      if (bPar) bPar.classList.toggle('active', modo === 'periodo');
+      renderizarFinanceiro();
+    }
+
     function setPeriodoFin(p, btn) {
       periodoFin = p;
       document.querySelectorAll('#finPeriodGroup .pill').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       document.getElementById('finCustomDates').style.display = p === 'custom' ? 'grid' : 'none';
-      renderizarFinanceiro();
+      despModoLista = p === 'tudo' ? 'agrupado' : 'periodo';
+      setDespModoLista(despModoLista);
     }
 
     function obterIntervaloFin() {
@@ -3058,7 +3078,7 @@
       document.getElementById('pmPrice').textContent = brl(d.valor);
 
       const descEl = document.getElementById('pmDesc');
-      const infoExtra = [isoParaBR(d.data_compra), d.observacoes].filter(Boolean).join(' • ');
+      const infoExtra = [isoParaBR(d.data_compra), d.observacoes].filter(Boolean).join('\n');
       if (infoExtra) {
         descEl.textContent = infoExtra;
         descEl.style.display = 'block';
@@ -3082,7 +3102,7 @@
       const val = (document.getElementById(id)?.value || '').replace(/\./g, '').replace(',', '.');
       return parseFloat(val) || 0;
     }
-    
+
     function atualizarPreviewParcela() {
       const box = document.getElementById('despParcelaPreview');
       if (!box) return;
@@ -3249,6 +3269,19 @@
       }
     }
 
+    async function excluirGrupoDespesa(idsCsv, nome) {
+      const ids = idsCsv.split(',').filter(Boolean);
+      if (!confirm(`Excluir todas as ${ids.length} parcelas de "${nome}"?`)) return;
+      if (sb && currentUser) {
+        await sb.from('despesas').delete().in('id', ids);
+        await carregarDaNuvem();
+      } else {
+        despesas = despesas.filter(d => !ids.includes(d.id));
+        localStorage.setItem('md3d_despesas', JSON.stringify(despesas));
+        renderizarFinanceiro();
+      }
+    }
+
     function renderizarFinanceiro() {
       const { ini, fim } = obterIntervaloFin();
 
@@ -3326,34 +3359,111 @@
           }).join('');
       }
 
-      document.getElementById('despCount').textContent = despPeriodo.length;
+      const bTot = document.getElementById('btnDespModoTotal');
+      const bPar = document.getElementById('btnDespModoParc');
+      if (bTot) bTot.classList.toggle('active', despModoLista === 'agrupado');
+      if (bPar) bPar.classList.toggle('active', despModoLista === 'periodo');
+
+      const ordem = document.getElementById('despOrdem')?.value || 'recente';
+      const titleEl = document.getElementById('despListTitle');
       const listEl = document.getElementById('listaDespesas');
-      if (!despPeriodo.length) {
-        listEl.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Nenhum gasto lançado neste período.</p>';
+
+      let itensExibir = [];
+
+      if (despModoLista === 'agrupado') {
+        const grupos = new Map();
+        despesas.forEach(d => {
+          const m = String(d.descricao || '').match(/^(.*?)\s*\((\d+)\/(\d+)\)$/);
+          const base = m ? m[1].trim() : (d.descricao || '').trim();
+          const totParc = m ? parseInt(m[3], 10) : 1;
+          const key = m ? `${base}|${d.categoria || ''}|${totParc}` : d.id;
+
+          if (!grupos.has(key)) {
+            grupos.set(key, {
+              idPrincipal: d.id,
+              ids: [d.id],
+              descricao: base,
+              categoria: d.categoria,
+              valorTotal: Number(d.valor) || 0,
+              valorParcela: Number(d.valor) || 0,
+              parcelas: totParc,
+              data_compra: d.data_compra || d.created_at || '',
+              created_at: d.created_at || d.data_compra || '',
+              observacoes: d.observacoes || '',
+              imagens: Array.isArray(d.imagens) ? d.imagens.filter(Boolean) : []
+            });
+          } else {
+            const g = grupos.get(key);
+            g.ids.push(d.id);
+            g.valorTotal = Number((g.valorTotal + (Number(d.valor) || 0)).toFixed(2));
+            if ((d.data_compra || '') < g.data_compra) g.data_compra = d.data_compra;
+            if ((d.created_at || '') > g.created_at) g.created_at = d.created_at;
+            if (!g.imagens.length && Array.isArray(d.imagens) && d.imagens.length) {
+              g.imagens = d.imagens.filter(Boolean);
+            }
+          }
+        });
+        itensExibir = Array.from(grupos.values());
       } else {
-        listEl.innerHTML = despPeriodo.map(d => {
-          const imgs = Array.isArray(d.imagens) ? d.imagens.filter(Boolean) : [];
-          const thumbHtml = imgs.length
-            ? `<div class="thumb-wrap" onclick="abrirGaleriaDespesa('${d.id}')">
-                 <img class="prod-thumb" src="${esc(imgs[0])}" alt="${esc(d.descricao)}" />
-                 ${imgs.length > 1 ? `<span class="thumb-count">1/${imgs.length}</span>` : ''}
+        itensExibir = despPeriodo.map(d => ({
+          idPrincipal: d.id,
+          ids: [d.id],
+          descricao: d.descricao || '',
+          categoria: d.categoria,
+          valorTotal: Number(d.valor) || 0,
+          valorParcela: Number(d.valor) || 0,
+          parcelas: 1,
+          data_compra: d.data_compra || d.created_at || '',
+          created_at: d.created_at || d.data_compra || '',
+          observacoes: d.observacoes || '',
+          imagens: Array.isArray(d.imagens) ? d.imagens.filter(Boolean) : []
+        }));
+      }
+
+      itensExibir.sort((a, b) => {
+        if (ordem === 'antigo') return String(a.data_compra).localeCompare(String(b.data_compra));
+        if (ordem === 'maior') return b.valorTotal - a.valorTotal;
+        if (ordem === 'menor') return a.valorTotal - b.valorTotal;
+        return String(b.data_compra).localeCompare(String(a.data_compra)) || String(b.created_at).localeCompare(String(a.created_at));
+      });
+
+      if (titleEl) {
+        const lbl = despModoLista === 'agrupado' ? 'Últimas Compras' : 'Gastos do Período';
+        titleEl.innerHTML = `${lbl} (<span id="despCount">${itensExibir.length}</span>)`;
+      }
+
+      if (!itensExibir.length) {
+        listEl.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Nenhum gasto encontrado.</p>';
+      } else {
+        listEl.innerHTML = itensExibir.map(d => {
+          const thumbHtml = d.imagens.length
+            ? `<div class="thumb-wrap" onclick="abrirGaleriaDespesa('${d.idPrincipal}')">
+                 <img class="prod-thumb" src="${esc(d.imagens[0])}" alt="${esc(d.descricao)}" />
+                 ${d.imagens.length > 1 ? `<span class="thumb-count">1/${d.imagens.length}</span>` : ''}
                </div>`
             : '';
+          const parcInfo = despModoLista === 'agrupado' && d.parcelas > 1
+            ? ` • ${d.parcelas}x de ${brl(d.valorTotal / d.parcelas)}`
+            : '';
+          const obsHtml = d.observacoes ? `<div class="item-desc">${esc(d.observacoes)}</div>` : '';
+          const delAction = despModoLista === 'agrupado' && d.ids.length > 1
+            ? `excluirGrupoDespesa('${d.ids.join(',')}', '${esc(d.descricao).replace(/'/g, "\\'")}')`
+            : `excluirDespesa('${d.idPrincipal}')`;
+
           return `
             <div class="item-row">
               <div class="item-left">
                 ${thumbHtml}
                 <div class="item-info">
-                  <strong>${esc(d.descricao)} — <span style="color:#f87171;">${brl(d.valor)}</span></strong>
+                  <strong>${esc(d.descricao)} — <span style="color:#f87171;">${brl(d.valorTotal)}</span></strong>
                   <span class="cat-tag">${esc(d.categoria)}</span>
-                  <div class="item-meta">
-                    ${isoParaBR(d.data_compra)}${d.observacoes ? ' • ' + esc(d.observacoes) : ''}
-                  </div>
+                  <div class="item-meta">${isoParaBR(d.data_compra)}${parcInfo}</div>
+                  ${obsHtml}
                 </div>
               </div>
               <div class="item-actions">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="editarDespesa('${d.id}')">Editar</button>
-                <button type="button" class="btn btn-danger" onclick="excluirDespesa('${d.id}')">✕</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="editarDespesa('${d.idPrincipal}')">Editar</button>
+                <button type="button" class="btn btn-danger" onclick="${delAction}">✕</button>
               </div>
             </div>`;
         }).join('');
